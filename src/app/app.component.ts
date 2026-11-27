@@ -15,4 +15,6 @@ export class AppComponent {
   get isLoginRoute(): boolean {
     return this.router.url.split('?')[0] === '/login';
   }
+
+  showDependencies = false;
 }

@@ -1,69 +1,64 @@
 <div class="app-layout" [class.login-layout]="isLoginRoute">
-
   <aside class="sidebar" *ngIf="!isLoginRoute">
-
     <div class="logo">
-
       <h2>EPQ</h2>
 
       <span>Talento Humano</span>
-
     </div>
 
     <nav>
+      <a routerLink="/dashboard"> Panel principal </a>
 
-      <a routerLink="/dashboard">
-        Panel principal
-      </a>
+      <a routerLink="/employees"> Empleados </a>
 
-      <a routerLink="/employees">
-        Empleados
-      </a>
+      <div
+        class="dependency-container"
+        (mouseenter)="showDependencies = true"
+        (mouseleave)="showDependencies = false"
+      >
+        <a class="dependency-link" routerLink="/dependencies">
+          Dependencias
 
-      <a routerLink="/dependencies">
-        Dependencias
-      </a>
+          <span class="arrow">▶</span>
+        </a>
 
-      <a routerLink="/activities">
-        Actividades
-      </a>
+        <div class="dependency-popup" *ngIf="showDependencies">
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'GERENCIA' }">Gerencia General</a>
 
-      <a routerLink="/absences">
-        Ausencias
-      </a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA DE PLANEACION Y MEJOR INSTITUCIONAL' }">Subgerencia de planeación y mejor institucional</a>
 
-      <a routerLink="/history">
-        Historial
-      </a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SECRETARIA GENERAL' }">Secretaría General</a>
 
-      <a routerLink="/statistics">
-        Estadísticas
-      </a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA ADMINISTRATIVA Y FINANCIERA' }">Administrativa y financiera</a>
 
-      <a routerLink="/reports">
-        Informes
-      </a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA COMERCIALIZACION Y ATENCION AL CLIENTE' }">Comercialización y atención al cliente</a>
 
-      <a routerLink="/birthdays">
-        Cumpleaños
-      </a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA DE SERVICIOS PUBLICOS' }">Servicios públicos</a>
 
-      <a routerLink="/birthday-templates">
-        Plantillas
-      </a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'PASANTES SENA' }">Aprendices y pasantes SENA</a>
 
-      <a routerLink="/notifications">
-        Notificaciones
-      </a>
+        </div>
+      </div>
 
+      <a routerLink="/activities"> Actividades </a>
+
+      <a routerLink="/absences"> Ausencias </a>
+
+      <a routerLink="/history"> Historial </a>
+
+      <a routerLink="/statistics"> Estadísticas </a>
+
+      <a routerLink="/reports"> Informes </a>
+
+      <a routerLink="/birthdays"> Cumpleaños </a>
+
+      <a routerLink="/birthday-templates"> Plantillas </a>
+
+      <a routerLink="/notifications"> Notificaciones </a>
     </nav>
-
   </aside>
 
   <main [class.content]="!isLoginRoute" [class.login-content]="isLoginRoute">
-
     <router-outlet></router-outlet>
-
   </main>
-
 </div>

@@ -16,6 +16,7 @@ import { ReportsComponent } from './features/reports/reports.component';
 import { BirthdaysComponent } from './features/birthdays/birthdays';
 import { BirthdayTemplatesComponent } from './features/birthday-templates/birthday-templates';
 import { BirthdayTemplateFormComponent } from './features/birthday-template-form/birthday-template-form';
+import { NotificationsComponent } from './features/notifications/notifications.component.ts/notifications.component.ts';
 import { authGuard } from './core/guards/auth.guard';
 
 const routes: Routes = [
@@ -36,6 +37,7 @@ const routes: Routes = [
   { path: 'birthdays', component: BirthdaysComponent, canActivate: [authGuard] },
   { path: 'birthday-templates', component: BirthdayTemplatesComponent, canActivate: [authGuard] },
   { path: 'birthday-template-form', component: BirthdayTemplateFormComponent, canActivate: [authGuard] },
+  { path: 'notifications', component: NotificationsComponent, canActivate: [authGuard] },
   { path: '**', redirectTo: 'dashboard' }
 ];
 

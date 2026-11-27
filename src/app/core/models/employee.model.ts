@@ -34,6 +34,20 @@ export interface Employee {
 
   jobTitle: string;
 
+  dependencyId?: number | null;
+
+  dependencyName?: string;
+
+  dependency?: string | {
+    name?: string;
+    dependencyName?: string;
+  };
+
+  dependencia?: string | {
+    nombre?: string;
+    name?: string;
+  };
+
   photoUrl: string;
 
   employmentStatus: string;

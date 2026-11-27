@@ -3,7 +3,6 @@ import { BrowserModule } from '@angular/platform-browser';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { FormsModule } from '@angular/forms';
-import { provideClientHydration } from '@angular/platform-browser';
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { AbsencesComponent } from './features/absences/absences.component';
 import { AbsenceFormComponent } from './features/absence-form/absence-form.component';
@@ -64,7 +63,6 @@ import { NotificationsComponent } from './features/notifications/notifications.c
   ],
   providers: [
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
-    provideClientHydration(),
     provideCharts(withDefaultRegisterables())
   ],
   bootstrap: [AppComponent]
