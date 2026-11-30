@@ -1,12 +1,167 @@
-.dependency-card{
+.parent-grid {
 
-  background:white;
+  display: grid;
 
-  border-radius:18px;
+  grid-template-columns:
+  repeat(auto-fit, minmax(280px, 1fr));
 
-  padding:24px;
+  gap: 20px;
 
-  border-left:
-  6px solid var(--info);
+  margin-top: 30px;
+
+}
+
+.parent-card {
+
+  background:
+  linear-gradient(
+    135deg,
+    #0f172a,
+    #1e3a8a
+  );
+
+  color: white;
+
+  padding: 25px;
+
+  border-radius: 18px;
+
+  border: 0;
+
+  text-align: left;
+
+  font: inherit;
+
+  cursor: pointer;
+
+  transition: .3s;
+
+}
+
+.parent-card.selected {
+
+  outline: 3px solid #60a5fa;
+
+}
+
+.parent-card:hover {
+
+  transform: translateY(-5px);
+
+}
+
+.dependency-section {
+
+  margin-top: 40px;
+
+}
+
+.dependency-section h2 {
+
+  margin-bottom: 25px;
+
+  color: #1e3a8a;
+
+}
+
+.dependency-grid {
+
+  display: grid;
+
+  grid-template-columns:
+  repeat(auto-fit, minmax(250px, 1fr));
+
+  gap: 15px;
+
+}
+
+.dependency-card {
+
+  background: white;
+
+  border-radius: 15px;
+
+  padding: 20px;
+
+  box-shadow:
+  0 8px 20px rgba(0,0,0,.12);
+
+}
+
+.dependency-card h4 {
+
+  margin-bottom: 15px;
+
+}
+
+.dependency-card button {
+
+  width: 100%;
+
+  background: #2563eb;
+
+  color: white;
+
+  border: none;
+
+  padding: 12px;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+}
+
+.dependency-card button:disabled {
+
+  cursor: wait;
+
+  opacity: .7;
+
+}
+
+.dependency-employees {
+
+  margin-top: 16px;
+
+  padding-top: 12px;
+
+  border-top: 1px solid #e2e8f0;
+
+}
+
+.dependency-employees ul {
+
+  display: grid;
+
+  gap: 12px;
+
+  margin: 0;
+
+  padding: 0;
+
+  list-style: none;
+
+}
+
+.dependency-employees li {
+
+  display: grid;
+
+  gap: 4px;
+
+}
+
+.dependency-employees span,
+.dependency-employees small,
+.no-employees {
+
+  color: #64748b;
+
+}
+
+.employee-error {
+
+  color: #b91c1c;
 
 }

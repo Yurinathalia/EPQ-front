@@ -20,9 +20,25 @@
         Empleados
       </a>
 
-      <a routerLink="/dependencies">
-        Dependencias
-      </a>
+      <div
+        class="dependency-container"
+        (mouseenter)="showDependencies = true"
+        (mouseleave)="showDependencies = false"
+      >
+        <a class="dependency-link" routerLink="/dependencies">
+          Dependencias
+          <span class="arrow">▶</span>
+        </a>
+        <div class="dependency-popup" *ngIf="showDependencies">
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'GERENCIA' }">Gerencia General</a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA DE PLANEACION Y MEJOR INSTITUCIONAL' }">Subgerencia de planeación y mejor institucional</a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SECRETARIA GENERAL' }">Secretaría General</a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA ADMINISTRATIVA Y FINANCIERA' }">Administrativa y financiera</a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA COMERCIALIZACION Y ATENCION AL CLIENTE' }">Comercialización y atención al cliente</a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA DE SERVICIOS PUBLICOS' }">Servicios públicos</a>
+          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'PASANTES SENA' }">Aprendices y pasantes SENA</a>
+        </div>
+      </div>
 
       <a routerLink="/activities">
         Actividades
@@ -50,6 +66,10 @@
 
       <a routerLink="/birthday-templates">
         Plantillas
+      </a>
+
+      <a routerLink="/notifications">
+        Notificaciones
       </a>
 
     </nav>

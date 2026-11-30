@@ -63,4 +63,6 @@ export class AppComponent {
       this.usuario = 'Mi cuenta';
     }
   }
+
+  showDependencies = false;
 }

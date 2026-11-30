@@ -1,1 +1,68 @@
-<section class="page"><h1>Dependencias</h1><table><thead><tr><th>Nombre</th><th>Descripción</th><th>Responsable</th><th>Número de empleados</th><th>Acciones</th></tr></thead><tbody><tr><td colspan="5">No hay dependencias para mostrar.</td></tr></tbody></table></section>
+<section class="page-container">
+  <h1 class="page-title">Dependencias</h1>
+  <p class="page-subtitle">Consulta las dependencias y los empleados asignados.</p>
+
+  <p *ngIf="loadingDependencies" role="status">Cargando dependencias...</p>
+  <p *ngIf="dependencyLoadError" class="employee-error" role="alert">
+    {{ dependencyLoadError }}
+  </p>
+
+  <div class="parent-grid" *ngIf="!loadingDependencies && parentDependencies.length > 0">
+    <button
+      type="button"
+      class="parent-card"
+      *ngFor="let parent of parentDependencies"
+      [class.selected]="selectedParentId === parent.id"
+      (click)="selectParent(parent)">
+      {{ parent.name }}
+    </button>
+  </div>
+
+  <p *ngIf="!loadingDependencies && !dependencyLoadError && parentDependencies.length === 0">
+    No hay dependencias principales registradas.
+  </p>
+
+  <section *ngIf="selectedParent" class="dependency-section">
+    <h2>{{ selectedParent }}</h2>
+
+    <p *ngIf="selectedParentId !== null && selectedChildDependencies.length === 0">
+      Esta dependencia no tiene subdependencias registradas.
+    </p>
+
+    <div class="dependency-grid" *ngIf="selectedDependencies.length > 0">
+      <article class="dependency-card" *ngFor="let dependency of selectedDependencies">
+        <h3>
+          {{ dependency.id === selectedParentEmployeeDependency?.id
+            ? 'Empleados asignados directamente a ' + selectedParent
+            : dependency.name }}
+        </h3>
+
+        <button
+          type="button"
+          [disabled]="loadingEmployees"
+          (click)="toggleEmployees(dependency)">
+          {{ selectedDependencyId === dependency.id ? 'Ocultar empleados' : 'Ver empleados' }}
+        </button>
+
+        <div *ngIf="selectedDependencyId === dependency.id" class="dependency-employees">
+          <p *ngIf="loadingEmployees" role="status">Cargando empleados...</p>
+          <p *ngIf="employeeLoadError" class="employee-error" role="alert">
+            {{ employeeLoadError }}
+          </p>
+          <p
+            *ngIf="!loadingEmployees && !employeeLoadError && dependencyEmployees.length === 0"
+            class="no-employees">
+            No hay empleados registrados en esta dependencia.
+          </p>
+          <ul *ngIf="!loadingEmployees && dependencyEmployees.length > 0">
+            <li *ngFor="let employee of dependencyEmployees">
+              <strong>{{ getEmployeeName(employee) || 'Nombre no registrado' }}</strong>
+              <span>{{ employee.jobTitle || 'Cargo no registrado' }}</span>
+              <small *ngIf="employee.documentNumber">Documento: {{ employee.documentNumber }}</small>
+            </li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+</section>
