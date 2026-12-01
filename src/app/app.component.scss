@@ -30,9 +30,43 @@
 
 .logo {
 
-  padding: 30px;
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  padding: 25px 15px;
+
+  margin-bottom: 15px;
 
   border-bottom: 1px solid rgba(255,255,255,.1);
+
+}
+
+.logo-image {
+
+  width: 160px;
+
+  height: auto;
+
+  object-fit: contain;
+
+  padding: 9px;
+
+  background: rgba(255,255,255,.08);
+
+
+  backdrop-filter: blur(8px);
+
+}
+
+.logo-image:hover {
+
+  transform: scale(1.05);
+
+  box-shadow:
+    0 12px 30px rgba(37,99,235,.35);
 
 }
 

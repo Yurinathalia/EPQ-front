@@ -65,4 +65,5 @@ export class AppComponent {
   }
 
   showDependencies = false;
+
 }
