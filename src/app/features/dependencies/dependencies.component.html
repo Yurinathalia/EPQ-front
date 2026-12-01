@@ -5,17 +5,6 @@
     {{ dependencyLoadError }}
   </p>
 
-  <div class="parent-grid" *ngIf="!loadingDependencies && parentDependencies.length > 0">
-    <button
-      type="button"
-      class="parent-card"
-      *ngFor="let parent of parentDependencies"
-      [class.selected]="selectedParentId === parent.id"
-      (click)="selectParent(parent)">
-      {{ parent.name }}
-    </button>
-  </div>
-
   <p *ngIf="!loadingDependencies && !dependencyLoadError && parentDependencies.length === 0">
     No hay dependencias principales registradas.
   </p>
@@ -31,7 +20,7 @@
       <article class="dependency-card" *ngFor="let dependency of selectedDependencies">
         <h3>
           {{ dependency.id === selectedParentEmployeeDependency?.id
-            ? 'Empleados asignados directamente a ' + selectedParent
+            ? ' ' + selectedParent
             : dependency.name }}
         </h3>
 

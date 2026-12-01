@@ -327,7 +327,7 @@
 
   justify-content: space-between;
 
-  color: white;
+  color: rgb(14, 16, 84);
 
   text-decoration: none;
 
@@ -347,7 +347,7 @@
 
 .dependency-link:hover {
 
-  background: rgba(255,255,255,.12);
+  background: rgba(1, 1, 7, 0.182);
 
   transform: translateX(5px);
 
@@ -357,13 +357,13 @@
 
   position: absolute;
 
-  top: 0;
+  top: -120px;
 
   left: calc(100% + 10px);
 
   width: 280px;
 
-  background: white;
+  background: rgb(209, 213, 247);
 
   border-radius: 12px;
 
