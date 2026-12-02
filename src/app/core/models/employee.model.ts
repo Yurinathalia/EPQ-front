@@ -60,6 +60,8 @@ export interface Employee {
 
   contractType: string;
 
+  eps: string | null;
+
   salary: number;
 
 }

@@ -54,6 +54,9 @@ export class EmployeesComponent implements OnInit, OnDestroy {
       next: dependencies => {
         this.dependencies = dependencies.filter(dependency => dependency.active !== false);
         this.syncDependencyForEmployee(this.newEmployee);
+        if (this.editingEmployee) {
+          this.syncDependencyForEmployee(this.editingEmployee);
+        }
       },
       error: error => {
         console.error('No se pudieron cargar las dependencias.', error);
@@ -66,7 +69,7 @@ export class EmployeesComponent implements OnInit, OnDestroy {
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLocaleLowerCase();
-    const isInternOrStudent = /\b(aprendiz|pasante|practicante|practica|practicas|estudiante|estudiantes)\b/i
+    const isInternOrStudent = /\b(aprendiz(?:es)?|pasantes?|practicantes?|practicas?|estudiantes?)\b/i
       .test(employeeType);
 
     if (!isInternOrStudent) return;
@@ -459,6 +462,8 @@ export class EmployeesComponent implements OnInit, OnDestroy {
       accountNumber: '',
 
       contractType: '',
+
+      eps: '',
 
       salary: 0,
 

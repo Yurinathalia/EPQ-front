@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 
 import { Statistics } from '../../core/models/statistics.model';
 import { StatisticsService } from '../../core/services/statistics.service';
+import { DependencyService } from '../../core/services/dependency.service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,7 +22,8 @@ export class DashboardComponent implements OnInit {
   errorMessage = '';
 
   constructor(
-    private statisticsService: StatisticsService
+    private statisticsService: StatisticsService,
+    private dependencyService: DependencyService
   ) {}
 
   ngOnInit(): void {
@@ -35,13 +38,33 @@ export class DashboardComponent implements OnInit {
 
     this.error = false;
 
-    this.statisticsService
-      .getDashboardStatistics()
-      .subscribe({
+    forkJoin({
+      statistics: this.statisticsService.getDashboardStatistics(),
+      mainDependencies: this.dependencyService.getParents(),
+      dependencies: this.dependencyService.getAll()
+    }).subscribe({
 
-        next: (response) => {
+        next: ({ statistics, mainDependencies, dependencies }) => {
+          const activeMainDependencyIds = new Set(
+            mainDependencies
+              .filter(dependency => dependency.active !== false)
+              .map(dependency => dependency.id)
+          );
+          const activeSubdependencyIds = new Set(
+            dependencies
+              .filter(dependency =>
+                dependency.active !== false &&
+                dependency.parentId != null &&
+                activeMainDependencyIds.has(dependency.parentId)
+              )
+              .map(dependency => dependency.id)
+          );
 
-          this.statistics = response;
+          this.statistics = {
+            ...statistics,
+            dependencies: activeMainDependencyIds.size,
+            subdependencies: activeSubdependencyIds.size
+          };
 
           this.loading = false;
 

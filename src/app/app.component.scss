@@ -120,6 +120,18 @@
 
 }
 
+.sidebar nav a.active {
+
+  color: #dbeafe;
+
+  background: rgba(147, 197, 253, .22);
+
+  box-shadow: inset 3px 0 0 #93c5fd;
+
+  font-weight: 700;
+
+}
+
 .content {
 
   flex: 1;

@@ -196,21 +196,14 @@
                 </div>
 
                 <div class="field">
+                  <label for="edit-eps">EPS</label>
+                  <input id="edit-eps" name="eps" [(ngModel)]="formEmployee.eps" />
+                </div>
+
+                <div class="field">
                   <label>Salario</label>
 
                   <input type="number" name="salary" [(ngModel)]="formEmployee.salary" />
-                </div>
-
-                <div class="field">
-                  <label>Fecha de Ingreso</label>
-
-                  <input type="date" name="hireDate" [(ngModel)]="formEmployee.hireDate" />
-                </div>
-
-                <div class="field">
-                  <label>Fecha de Retiro</label>
-
-                  <input type="date" name="endDate" [(ngModel)]="formEmployee.endDate" />
                 </div>
 
                 <div class="actions">
@@ -346,6 +339,11 @@
       </p>
 
       <p>
+        <strong>EPS:</strong>
+        {{ employee.eps || 'No registrada' }}
+      </p>
+
+      <p>
         <strong>Cargo:</strong>
         {{ employee.jobTitle || 'No registrado' }}
       </p>
@@ -371,15 +369,6 @@
         {{ employee.employmentStatus || 'No registrado' }}
       </p>
 
-      <p>
-        <strong>Fecha Ingreso:</strong>
-        {{ employee.hireDate || 'No registrada' }}
-      </p>
-
-      <p>
-        <strong>Fecha Retiro:</strong>
-        {{ employee.endDate || 'No registrada' }}
-      </p>
     </div>
 
     <div class="actions">
@@ -607,32 +596,17 @@
             </div>
 
             <div class="field">
+              <label for="create-eps">EPS</label>
+              <input id="create-eps" name="eps" [(ngModel)]="newEmployee.eps" />
+            </div>
+
+            <div class="field">
               <label for="create-salary">Salario</label>
               <input
                 id="create-salary"
                 type="number"
                 name="salary"
                 [(ngModel)]="newEmployee.salary"
-              />
-            </div>
-
-            <div class="field">
-              <label for="create-hire-date">Fecha de Ingreso</label>
-              <input
-                id="create-hire-date"
-                type="date"
-                name="hireDate"
-                [(ngModel)]="newEmployee.hireDate"
-              />
-            </div>
-
-            <div class="field">
-              <label for="create-end-date">Fecha de Retiro</label>
-              <input
-                id="create-end-date"
-                type="date"
-                name="endDate"
-                [(ngModel)]="newEmployee.endDate"
               />
             </div>
           </div>

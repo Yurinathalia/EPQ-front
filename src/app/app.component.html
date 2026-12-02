@@ -6,20 +6,29 @@
     </div>
 
     <nav>
-      <a routerLink="/dashboard"> Panel principal </a>
+      <a routerLink="/dashboard" [class.active]="isNavigationActive('dashboard')">
+        Panel principal
+      </a>
 
-      <a routerLink="/employees"> Empleados </a>
+      <a routerLink="/employees" [class.active]="isNavigationActive('employees')">
+        Empleados
+      </a>
 
       <div
+        #dependencyContainer
         class="dependency-container"
-        (mouseenter)="showDependencies = true"
-        (mouseleave)="showDependencies = false"
       >
-        <a class="dependency-link" routerLink="/dependencies">
+        <a
+          class="dependency-link"
+          routerLink="/dependencies"
+          [class.active]="isNavigationActive('dependencies')"
+          [attr.aria-expanded]="showDependencies"
+          (click)="toggleDependencies()"
+        >
           Dependencias
           <span class="arrow">▶</span>
         </a>
-        <div class="dependency-popup" *ngIf="showDependencies">
+        <div class="dependency-popup" *ngIf="showDependencies" (click)="closeDependencies()">
           <a
             class="dependency-item"
             routerLink="/dependencies"
@@ -65,21 +74,34 @@
         </div>
       </div>
 
-      <a routerLink="/activities"> Actividades </a>
+      <a routerLink="/activities" [class.active]="isNavigationActive('activities')">
+        Actividades
+      </a>
 
-      <a routerLink="/absences"> Ausencias </a>
+      <a routerLink="/absences" [class.active]="isNavigationActive('absences')">
+        Ausencias
+      </a>
 
-      <a routerLink="/history"> Historial </a>
+      <a routerLink="/history" [class.active]="isNavigationActive('history')">
+        Historial
+      </a>
 
-      <a routerLink="/statistics"> Estadísticas </a>
+      <a routerLink="/statistics" [class.active]="isNavigationActive('statistics')">
+        Estadísticas
+      </a>
 
-      <a routerLink="/reports"> Informes </a>
+      <a routerLink="/reports" [class.active]="isNavigationActive('reports')">
+        Informes
+      </a>
 
-      <a routerLink="/birthdays"> Cumpleaños </a>
+      <a routerLink="/birthdays" [class.active]="isNavigationActive('birthdays')">
+        Cumpleaños
+      </a>
 
-      <a routerLink="/birthday-templates"> Plantillas </a>
+      <a routerLink="/birthday-templates" [class.active]="isNavigationActive('birthdayTemplates')">
+        Plantillas
+      </a>
 
-      <a routerLink="/notifications"> Notificaciones </a>
     </nav>
   </aside>
 
