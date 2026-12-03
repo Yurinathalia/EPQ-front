@@ -28,7 +28,6 @@ import { AppComponent } from './app.component';
 import { BirthdaysComponent } from './features/birthdays/birthdays';
 import { BirthdayTemplatesComponent } from './features/birthday-templates/birthday-templates';
 import { BirthdayTemplateFormComponent } from './features/birthday-template-form/birthday-template-form';
-import { NotificationsComponent } from './features/notifications/notifications.component.ts/notifications.component.ts';
 
 @NgModule({
   declarations: [
@@ -54,8 +53,7 @@ import { NotificationsComponent } from './features/notifications/notifications.c
     TableComponent,
     BirthdaysComponent,
     BirthdayTemplatesComponent,
-    BirthdayTemplateFormComponent,
-    NotificationsComponent
+    BirthdayTemplateFormComponent
   ],
   imports: [
     BrowserModule,

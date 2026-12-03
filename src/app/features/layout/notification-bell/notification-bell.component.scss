@@ -236,7 +236,26 @@
   padding: 10px;
 }
 
+.notif-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 15px;
+
+  &:hover {
+    background: #f8fafc;
+  }
+
+  &:hover .notif-delete,
+  &:focus-within .notif-delete {
+    opacity: 1;
+  }
+}
+
 .notif {
+  flex: 1;
+  min-width: 0;
+
   display: flex;
   align-items: center;
   gap: 12px;
@@ -247,13 +266,18 @@
   color: inherit;
   text-decoration: none;
 
-  transition-property: background-color, transform;
+  transition-property: background-color;
   transition-duration: 160ms;
   transition-timing-function: ease-out;
 
   &:hover {
     background: #f8fafc;
-    transform: translateX(2px);
+  }
+
+  &.unread {
+    background: #f5f7ff;
+
+    strong { font-weight: 750; }
   }
 
   &:focus-visible {
@@ -269,11 +293,27 @@
     place-items: center;
 
     border-radius: 13px;
-    font-size: 1.15rem;
+    color: #ffffff;
 
-    &.ABSENCE  { background: #fff7ed; }
-    &.ACTIVITY { background: #eff6ff; }
-    &.BIRTHDAY { background: #fdf2f8; }
+    svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    &.ACTIVITY {
+      background: linear-gradient(145deg, #818cf8, #4f46e5);
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, .45);
+    }
+
+    &.ABSENCE {
+      background: linear-gradient(145deg, #fbbf24, #ea580c);
+      box-shadow: 0 6px 14px -4px rgba(234, 88, 12, .42);
+    }
+
+    &.BIRTHDAY {
+      background: linear-gradient(145deg, #f472b6, #db2777);
+      box-shadow: 0 6px 14px -4px rgba(219, 39, 119, .42);
+    }
   }
 
   .notif-copy {
@@ -282,17 +322,40 @@
 
     strong {
       display: block;
-      font-size: .87rem;
+      font-size: 1.0rem;
       font-weight: 650;
       line-height: 1.3;
       color: #0f172a;
       text-wrap: pretty;
     }
 
+    .notif-status {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+
+      font-size: .7rem;
+      font-weight: 700;
+      line-height: 1.6;
+      letter-spacing: .01em;
+      white-space: nowrap;
+
+      background: #f1f5f9;
+      color: #475569;
+
+      &.is-planned   { background: #e0e7ff; color: #4338ca; }
+      &.is-progress  { background: #fef3c7; color: #b45309; }
+      &.is-completed { background: #dcfce7; color: #15803d; }
+      &.is-cancelled { background: #fee2e2; color: #b91c1c; }
+      &.is-reported  { background: #ffedd5; color: #c2410c; }
+      &.is-draft     { background: #f1f5f9; color: #475569; }
+    }
+
     small {
       display: block;
       margin-top: 2px;
-      font-size: .77rem;
+      font-size: .87rem;
       line-height: 1.35;
       color: #64748b;
       overflow-wrap: anywhere;
@@ -302,7 +365,7 @@
     time {
       display: block;
       margin-top: 5px;
-      font-size: .69rem;
+      font-size: .80rem;
       font-weight: 500;
       color: #94a3b8;
       font-variant-numeric: tabular-nums;
@@ -323,6 +386,60 @@
   &:hover .chevron {
     color: #6366f1;
     transform: translateX(2px);
+  }
+
+  .unread-dot {
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .16);
+  }
+}
+
+/* ---------- borrar una notificacion ---------- */
+
+.notif-delete {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+
+  display: grid;
+  place-items: center;
+
+  margin-right: 6px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  background: transparent;
+  color: #94a3b8;
+
+  cursor: pointer;
+
+  /* Visible siempre (tenue) para que se descubra sin tener que pasar el raton. */
+  opacity: .55;
+
+  transition-property: opacity, background-color, border-color, color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+
+  svg { width: 16px; height: 16px; }
+
+  &:hover {
+    opacity: 1;
+    color: #dc2626;
+    background: #fef2f2;
+    border-color: #fecaca;
+    transform: scale(1.05);
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 3px solid #a5b4fc;
+    outline-offset: 1px;
   }
 }
 
@@ -385,26 +502,67 @@
 
 .pop-foot {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 4px;
 
-  padding: 11px 20px;
+  padding: 9px 20px;
 
   border-top: 1px solid #eef2f7;
   background: #fbfcfe;
-
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: #94a3b8;
 }
 
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, .16);
+.clear-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.clear-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 13px;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  background: transparent;
+  color: #b91c1c;
+
+  font-size: .84rem;
+  font-weight: 650;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition-property: background-color, border-color, color, transform, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+
+  svg { width: 15px; height: 15px; }
+
+  &:hover:not(:disabled) {
+    background: #fef2f2;
+    border-color: #fecaca;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: .45;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fca5a5;
+    outline-offset: 2px;
+  }
 }
 
 /* ============================================================
@@ -421,6 +579,11 @@
   }
 }
 
+/* En pantallas tactiles no hay hover: la X debe verse siempre. */
+@media (hover: none) {
+  .notif-delete { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bell-trigger,
   .bell-svg,
@@ -428,10 +591,143 @@
   .popover,
   .notif,
   .notif .chevron,
-  .read-all {
+  .notif-delete,
+  .read-all,
+  .clear-all,
+  .confirm-actions button {
     animation: none !important;
     transition: none !important;
   }
 
   .skeleton span { animation: none; }
+}
+
+/* ============================================================
+   DIALOGO DE CONFIRMACION
+   (modal propio: fondo oscuro a toda la ventana, sin el aviso
+   nativo del navegador)
+   ============================================================ */
+
+.confirm-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-width: 420px;
+  margin: auto;
+  padding: 0;
+
+  border: 0;
+  border-radius: 20px;
+
+  background: #ffffff;
+  color: #0f172a;
+
+  box-shadow:
+    0 28px 64px -16px rgba(15, 23, 42, .38),
+    0 0 0 1px rgba(15, 23, 42, .06);
+
+  &::backdrop {
+    background: rgba(15, 23, 42, .5);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+}
+
+.confirm-card {
+  padding: 26px 24px 22px;
+  text-align: center;
+}
+
+.confirm-icon {
+  width: 54px;
+  height: 54px;
+
+  margin: 0 auto 14px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fecaca, #fee2e2);
+  color: #b91c1c;
+  box-shadow: inset 0 0 0 1px rgba(185, 28, 28, .12);
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.confirm-card h2 {
+  margin: 0 0 8px;
+
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  color: #0f172a;
+}
+
+.confirm-card p {
+  margin: 0 0 22px;
+
+  font-size: .9rem;
+  line-height: 1.55;
+  color: #64748b;
+
+  strong {
+    color: #334155;
+    font-weight: 700;
+  }
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+
+  button {
+    flex: 1 1 0;
+    min-height: 42px;
+    padding: 0 16px;
+
+    border-radius: 12px;
+
+    font-family: inherit;
+    font-size: .9rem;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition-property: background-color, border-color, color, box-shadow, transform;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+.btn-ghost {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+
+  &:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+}
+
+.btn-danger {
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #ef4444, #dc2626);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(220, 38, 38, .65);
+
+  &:hover {
+    background: linear-gradient(180deg, #dc2626, #b91c1c);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-ghost:focus-visible,
+.btn-danger:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
 }
