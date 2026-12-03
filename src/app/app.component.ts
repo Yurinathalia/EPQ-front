@@ -1,5 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+
+type NavigationSection =
+  | 'dashboard'
+  | 'employees'
+  | 'dependencies'
+  | 'activities'
+  | 'absences'
+  | 'history'
+  | 'statistics'
+  | 'reports'
+  | 'birthdays'
+  | 'birthdayTemplates';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +22,10 @@ import { Router } from '@angular/router';
 export class AppComponent {
   title = 'front-epq';
   usuario = 'Mi cuenta';
+  showDependencies = false;
+
+  @ViewChild('dependencyContainer')
+  private dependencyContainer?: ElementRef<HTMLElement>;
 
   private readonly titulos: Record<string, string> = {
     '/dashboard': 'Panel principal',
@@ -27,15 +43,48 @@ export class AppComponent {
     '/birthday-template-form': 'Nueva plantilla'
   };
 
+  private readonly sectionRoutes: Record<NavigationSection, string[]> = {
+    dashboard: ['/dashboard'],
+    employees: ['/employees'],
+    dependencies: ['/dependencies', '/dependency-detail'],
+    activities: ['/activities', '/activity-form', '/activity-detail'],
+    absences: ['/absences', '/absence-form'],
+    history: ['/history'],
+    statistics: ['/statistics'],
+    reports: ['/reports'],
+    birthdays: ['/birthdays'],
+    birthdayTemplates: ['/birthday-templates', '/birthday-template-form']
+  };
+
   constructor(private router: Router) {
     this.leerUsuario();
+  }
+
+  isNavigationActive(section: NavigationSection): boolean {
+    const currentRoute = this.router.url.split(/[?#]/)[0];
+    return this.sectionRoutes[section].some(
+      route => currentRoute === route || currentRoute.startsWith(`${route}/`)
+    );
+  }
+
+  toggleDependencies(): void {
+    this.showDependencies = !this.showDependencies;
+  }
+
+  closeDependencies(): void {
+    this.showDependencies = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  closeDependenciesOnOutsideClick(event: MouseEvent): void {
+    if (!this.dependencyContainer?.nativeElement.contains(event.target as Node)) {
+      this.closeDependencies();
+    }
   }
 
   get isLoginRoute(): boolean {
     return this.router.url.split('?')[0] === '/login';
   }
-
-  showDependencies = false;
 
   get tituloPagina(): string {
     const ruta = this.router.url.split('?')[0];

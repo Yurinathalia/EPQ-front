@@ -1,7 +1,4 @@
 <div class="page-container">
-  <h1 class="page-title">Empleados</h1>
-
-  <p class="page-subtitle">Consulta y gestión de empleados</p>
 
   <div class="employee-toolbar">
     <button class="btn-add" (click)="openCreateEmployee()">Agregar Usuario</button>
@@ -145,7 +142,27 @@
                 <div class="field">
                   <label>Cargo</label>
 
-                  <input name="jobTitle" [(ngModel)]="formEmployee.jobTitle" />
+                  <input
+                    name="jobTitle"
+                    [(ngModel)]="formEmployee.jobTitle"
+                    (ngModelChange)="syncDependencyForEmployee(formEmployee)"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="edit-dependency">Dependencia</label>
+
+                  <select
+                    id="edit-dependency"
+                    name="dependencyId"
+                    [(ngModel)]="formEmployee.dependencyId"
+                    required
+                  >
+                    <option [ngValue]="null">Seleccione una dependencia</option>
+                    <option *ngFor="let dependency of dependencies" [ngValue]="dependency.id">
+                      {{ dependency.name }}
+                    </option>
+                  </select>
                 </div>
 
                 <div class="field">
@@ -171,25 +188,22 @@
                 <div class="field">
                   <label>Tipo de Contrato</label>
 
-                  <input name="contractType" [(ngModel)]="formEmployee.contractType" />
+                  <input
+                    name="contractType"
+                    [(ngModel)]="formEmployee.contractType"
+                    (ngModelChange)="syncDependencyForEmployee(formEmployee)"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="edit-eps">EPS</label>
+                  <input id="edit-eps" name="eps" [(ngModel)]="formEmployee.eps" />
                 </div>
 
                 <div class="field">
                   <label>Salario</label>
 
                   <input type="number" name="salary" [(ngModel)]="formEmployee.salary" />
-                </div>
-
-                <div class="field">
-                  <label>Fecha de Ingreso</label>
-
-                  <input type="date" name="hireDate" [(ngModel)]="formEmployee.hireDate" />
-                </div>
-
-                <div class="field">
-                  <label>Fecha de Retiro</label>
-
-                  <input type="date" name="endDate" [(ngModel)]="formEmployee.endDate" />
                 </div>
 
                 <div class="actions">
@@ -325,6 +339,11 @@
       </p>
 
       <p>
+        <strong>EPS:</strong>
+        {{ employee.eps || 'No registrada' }}
+      </p>
+
+      <p>
         <strong>Cargo:</strong>
         {{ employee.jobTitle || 'No registrado' }}
       </p>
@@ -350,15 +369,6 @@
         {{ employee.employmentStatus || 'No registrado' }}
       </p>
 
-      <p>
-        <strong>Fecha Ingreso:</strong>
-        {{ employee.hireDate || 'No registrada' }}
-      </p>
-
-      <p>
-        <strong>Fecha Retiro:</strong>
-        {{ employee.endDate || 'No registrada' }}
-      </p>
     </div>
 
     <div class="actions">
@@ -529,7 +539,27 @@
           <div class="form-grid">
             <div class="field">
               <label for="create-job-title">Cargo</label>
-              <input id="create-job-title" name="jobTitle" [(ngModel)]="newEmployee.jobTitle" />
+              <input
+                id="create-job-title"
+                name="jobTitle"
+                [(ngModel)]="newEmployee.jobTitle"
+                (ngModelChange)="syncDependencyForEmployee(newEmployee)"
+              />
+            </div>
+
+            <div class="field">
+              <label for="create-dependency">Dependencia</label>
+              <select
+                id="create-dependency"
+                name="dependencyId"
+                [(ngModel)]="newEmployee.dependencyId"
+                required
+              >
+                <option [ngValue]="null">Seleccione una dependencia</option>
+                <option *ngFor="let dependency of dependencies" [ngValue]="dependency.id">
+                  {{ dependency.name }}
+                </option>
+              </select>
             </div>
 
             <div class="field">
@@ -561,7 +591,13 @@
                 id="create-contract-type"
                 name="contractType"
                 [(ngModel)]="newEmployee.contractType"
+                (ngModelChange)="syncDependencyForEmployee(newEmployee)"
               />
+            </div>
+
+            <div class="field">
+              <label for="create-eps">EPS</label>
+              <input id="create-eps" name="eps" [(ngModel)]="newEmployee.eps" />
             </div>
 
             <div class="field">
@@ -571,26 +607,6 @@
                 type="number"
                 name="salary"
                 [(ngModel)]="newEmployee.salary"
-              />
-            </div>
-
-            <div class="field">
-              <label for="create-hire-date">Fecha de Ingreso</label>
-              <input
-                id="create-hire-date"
-                type="date"
-                name="hireDate"
-                [(ngModel)]="newEmployee.hireDate"
-              />
-            </div>
-
-            <div class="field">
-              <label for="create-end-date">Fecha de Retiro</label>
-              <input
-                id="create-end-date"
-                type="date"
-                name="endDate"
-                [(ngModel)]="newEmployee.endDate"
               />
             </div>
           </div>

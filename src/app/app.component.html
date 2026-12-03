@@ -1,65 +1,112 @@
 <div class="app-layout" [class.login-layout]="isLoginRoute">
   <aside class="sidebar" *ngIf="!isLoginRoute">
-    <div class="logo">
-      <h2>EPQ</h2>
 
-      <span>Talento Humano</span>
+    <div class="logo">
+      <img src="/assets/images/logo-epq.png" alt="Logo EPQ" class="logo-image" />
     </div>
 
     <nav>
-      <a routerLink="/dashboard"> Panel principal </a>
+      <a routerLink="/dashboard" [class.active]="isNavigationActive('dashboard')">
+        Panel principal
+      </a>
 
-      <a routerLink="/employees"> Empleados </a>
+      <a routerLink="/employees" [class.active]="isNavigationActive('employees')">
+        Empleados
+      </a>
 
       <div
+        #dependencyContainer
         class="dependency-container"
-        (mouseenter)="showDependencies = true"
-        (mouseleave)="showDependencies = false"
       >
-        <a class="dependency-link" routerLink="/dependencies">
+        <a
+          class="dependency-link"
+          routerLink="/dependencies"
+          [class.active]="isNavigationActive('dependencies')"
+          [attr.aria-expanded]="showDependencies"
+          (click)="toggleDependencies()"
+        >
           Dependencias
-
           <span class="arrow">▶</span>
         </a>
-
-        <div class="dependency-popup" *ngIf="showDependencies">
-          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'GERENCIA' }">Gerencia General</a>
-
-          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA DE PLANEACION Y MEJOR INSTITUCIONAL' }">Subgerencia de planeación y mejor institucional</a>
-
-          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SECRETARIA GENERAL' }">Secretaría General</a>
-
-          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA ADMINISTRATIVA Y FINANCIERA' }">Administrativa y financiera</a>
-
-          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA COMERCIALIZACION Y ATENCION AL CLIENTE' }">Comercialización y atención al cliente</a>
-
-          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'SUBGERENCIA DE SERVICIOS PUBLICOS' }">Servicios públicos</a>
-
-          <a class="dependency-item" routerLink="/dependencies" [queryParams]="{ parent: 'PASANTES SENA' }">Aprendices y pasantes SENA</a>
-
+        <div class="dependency-popup" *ngIf="showDependencies" (click)="closeDependencies()">
+          <a
+            class="dependency-item"
+            routerLink="/dependencies"
+            [queryParams]="{ parent: 'GERENCIA' }"
+            >Gerencia General</a
+          >
+          <a
+            class="dependency-item"
+            routerLink="/dependencies"
+            [queryParams]="{ parent: 'SUBGERENCIA DE PLANEACION Y MEJOR INSTITUCIONAL' }"
+            >Subgerencia de planeación y mejor institucional</a
+          >
+          <a
+            class="dependency-item"
+            routerLink="/dependencies"
+            [queryParams]="{ parent: 'SECRETARIA GENERAL' }"
+            >Secretaría General</a
+          >
+          <a
+            class="dependency-item"
+            routerLink="/dependencies"
+            [queryParams]="{ parent: 'SUBGERENCIA ADMINISTRATIVA Y FINANCIERA' }"
+            >Administrativa y financiera</a
+          >
+          <a
+            class="dependency-item"
+            routerLink="/dependencies"
+            [queryParams]="{ parent: 'SUBGERENCIA COMERCIALIZACION Y ATENCION AL CLIENTE' }"
+            >Comercialización y atención al cliente</a
+          >
+          <a
+            class="dependency-item"
+            routerLink="/dependencies"
+            [queryParams]="{ parent: 'SUBGERENCIA DE SERVICIOS PUBLICOS' }"
+            >Servicios públicos</a
+          >
+          <a
+            class="dependency-item"
+            routerLink="/dependencies"
+            [queryParams]="{ parent: 'PASANTES SENA' }"
+            >Aprendices y pasantes SENA</a
+          >
         </div>
       </div>
 
-      <a routerLink="/activities"> Actividades </a>
+      <a routerLink="/activities" [class.active]="isNavigationActive('activities')">
+        Actividades
+      </a>
 
-      <a routerLink="/absences"> Ausencias </a>
+      <a routerLink="/absences" [class.active]="isNavigationActive('absences')">
+        Ausencias
+      </a>
 
-      <a routerLink="/history"> Historial </a>
+      <a routerLink="/history" [class.active]="isNavigationActive('history')">
+        Historial
+      </a>
 
-      <a routerLink="/statistics"> Estadísticas </a>
+      <a routerLink="/statistics" [class.active]="isNavigationActive('statistics')">
+        Estadísticas
+      </a>
 
-      <a routerLink="/reports"> Informes </a>
+      <a routerLink="/reports" [class.active]="isNavigationActive('reports')">
+        Informes
+      </a>
 
-      <a routerLink="/birthdays"> Cumpleaños </a>
+      <a routerLink="/birthdays" [class.active]="isNavigationActive('birthdays')">
+        Cumpleaños
+      </a>
 
-      <a routerLink="/birthday-templates"> Plantillas </a>
+      <a routerLink="/birthday-templates" [class.active]="isNavigationActive('birthdayTemplates')">
+        Plantillas
+      </a>
+
     </nav>
   </aside>
 
   <main [class.content]="!isLoginRoute" [class.login-content]="isLoginRoute">
-
     <div class="topbar" *ngIf="!isLoginRoute">
-
       <div class="topbar-title">
         <div class="title-copy">
           <span class="topbar-brand">EPQ</span>
@@ -68,15 +115,20 @@
       </div>
 
       <div class="topbar-actions">
-
         <app-notification-bell></app-notification-bell>
 
         <div class="user-chip" title="Usuario actual">
           <div class="avatar" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
             </svg>
             <span class="avatar-status"></span>
           </div>
@@ -85,9 +137,7 @@
             <span class="user-name">{{ usuario }}</span>
           </div>
         </div>
-
       </div>
-
     </div>
 
     <router-outlet></router-outlet>

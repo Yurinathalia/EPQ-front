@@ -4,6 +4,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Employee } from '../../core/models/employee.model';
 
 import { EmployeeService } from '../../core/services/employee.service';
+import { Dependency } from '../../core/models/dependency.model';
+import { DependencyService } from '../../core/services/dependency.service';
 
 @Component({
   selector: 'app-employees',
@@ -14,6 +16,8 @@ import { EmployeeService } from '../../core/services/employee.service';
 export class EmployeesComponent implements OnInit, OnDestroy {
 
   employees: Employee[] = [];
+
+  dependencies: Dependency[] = [];
 
   filteredEmployees: Employee[] = [];
 
@@ -34,13 +38,57 @@ export class EmployeesComponent implements OnInit, OnDestroy {
   private saveSuccessTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
-    private employeeService: EmployeeService
+    private employeeService: EmployeeService,
+    private readonly dependencyService: DependencyService
   ) { }
 
   ngOnInit(): void {
 
     this.loadEmployees();
+    this.loadDependencies();
 
+  }
+
+  private loadDependencies(): void {
+    this.dependencyService.getAll().subscribe({
+      next: dependencies => {
+        this.dependencies = dependencies.filter(dependency => dependency.active !== false);
+        this.syncDependencyForEmployee(this.newEmployee);
+        if (this.editingEmployee) {
+          this.syncDependencyForEmployee(this.editingEmployee);
+        }
+      },
+      error: error => {
+        console.error('No se pudieron cargar las dependencias.', error);
+      }
+    });
+  }
+
+  syncDependencyForEmployee(employee: Pick<Employee, 'jobTitle' | 'contractType' | 'dependencyId'>): void {
+    const employeeType = `${employee.jobTitle || ''} ${employee.contractType || ''}`
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase();
+    const isInternOrStudent = /\b(aprendiz(?:es)?|pasantes?|practicantes?|practicas?|estudiantes?)\b/i
+      .test(employeeType);
+
+    if (!isInternOrStudent) return;
+
+    const senaDependency = this.dependencies.find(dependency =>
+      dependency.parentId == null &&
+      this.normalizeDependencyName(dependency.name) === 'pasantessena'
+    );
+
+    if (senaDependency) employee.dependencyId = senaDependency.id;
+  }
+
+  private normalizeDependencyName(name: string): string {
+    return name
+      .trim()
+      .toLocaleLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]/g, '');
   }
 
   ngOnDestroy(): void {
@@ -401,6 +449,8 @@ export class EmployeesComponent implements OnInit, OnDestroy {
 
       jobTitle: '',
 
+      dependencyId: null,
+
       photoUrl: '',
 
       employmentStatus: 'ACTIVE',
@@ -412,6 +462,8 @@ export class EmployeesComponent implements OnInit, OnDestroy {
       accountNumber: '',
 
       contractType: '',
+
+      eps: '',
 
       salary: 0,
 
