@@ -13,6 +13,10 @@ export class EmployeeService {
     return this.http.get<Employee[]>(this.apiUrl);
   }
 
+  getByDependency(dependencyId: number): Observable<Employee[]> {
+    return this.http.get<Employee[]>(`${this.apiUrl}/dependency/${dependencyId}`);
+  }
+
   update(
     id: number,
     employee: Employee

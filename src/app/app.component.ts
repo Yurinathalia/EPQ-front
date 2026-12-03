@@ -35,6 +35,8 @@ export class AppComponent {
     return this.router.url.split('?')[0] === '/login';
   }
 
+  showDependencies = false;
+
   get tituloPagina(): string {
     const ruta = this.router.url.split('?')[0];
     if (this.titulos[ruta]) return this.titulos[ruta];
