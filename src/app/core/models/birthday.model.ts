@@ -1,17 +1,15 @@
 export interface Birthday {
-
-  employeeId: number;
-
+  employeeId?: number;
+  id?: number;
   documentNumber: string;
-
   firstName: string;
-
   lastName: string;
-
+  fullName?: string;
   dependencyName: string;
-
   birthDate: string;
-
-  notificationSent: boolean;
-
+  personalEmail?: string | null;
+  institutionalEmail?: string | null;
+  phone?: string | null;
+  nextBirthday?: string;
+  notificationSent?: boolean;
 }

@@ -1,0 +1,65 @@
+<div
+  *ngIf="visible && !loading"
+  class="birthday-notice"
+  [class.floating]="variant === 'floating'"
+  [class.banner]="variant === 'banner'"
+  [class.empty]="!hasBirthdays"
+  [attr.role]="variant === 'floating' ? 'button' : null"
+  [attr.tabindex]="variant === 'floating' ? 0 : null"
+  (click)="goToTemplates()"
+  (keydown.enter)="goToTemplates()"
+>
+
+  <div class="confetti" aria-hidden="true">
+    <span class="piece p1"></span>
+    <span class="piece p2"></span>
+    <span class="piece p3"></span>
+    <span class="piece p4"></span>
+    <span class="piece p5"></span>
+    <span class="piece p6"></span>
+    <span class="piece p7"></span>
+    <span class="piece p8"></span>
+    <span class="piece p9"></span>
+    <span class="piece p10"></span>
+    <span class="ribbon r1"></span>
+    <span class="ribbon r2"></span>
+    <span class="ribbon r3"></span>
+  </div>
+
+  <button
+    *ngIf="closable"
+    type="button"
+    class="notice-close"
+    (click)="close($event)"
+    aria-label="Cerrar aviso"
+  >
+    ×
+  </button>
+
+  <div class="notice-body">
+    <div class="notice-badge">
+      <span class="badge-icon">🎉</span>
+      <span class="badge-text">Cumpleaños EPQ</span>
+    </div>
+
+    <p class="notice-kicker">Un detalle que hace la diferencia</p>
+    <h3 class="notice-title">{{ title }}</h3>
+    <p class="notice-message">{{ message }}</p>
+
+    <ul class="notice-list" *ngIf="hasBirthdays">
+      <li *ngFor="let b of birthdays | slice:0:3">
+        <span class="person">{{ name(b) }}</span>
+        <span class="when">{{ dayLabel(b.nextBirthday || b.birthDate) }}</span>
+      </li>
+    </ul>
+
+    <div class="notice-cta" *ngIf="variant !== 'banner'">
+      <span>{{ hasBirthdays ? 'Ver plantillas y felicitar' : 'Ir a plantillas' }}</span>
+      <span class="cta-arrow">→</span>
+    </div>
+  </div>
+
+  <div class="cloud-tail" *ngIf="variant === 'floating'" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+</div>

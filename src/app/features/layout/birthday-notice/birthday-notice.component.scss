@@ -1,0 +1,290 @@
+:host {
+  display: block;
+}
+
+.birthday-notice {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(135deg, #fff7ed 0%, #fff1f2 35%, #fdf4ff 70%, #eff6ff 100%);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  box-shadow: 0 16px 40px rgba(180, 83, 9, 0.14);
+  color: #4b2e1a;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.birthday-notice:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 22px 46px rgba(180, 83, 9, 0.2);
+}
+
+.birthday-notice:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+/* -------- flotante (nube) -------- */
+.birthday-notice.floating {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 20px 20px 18px;
+  border-radius: 28px 28px 28px 10px;
+  z-index: 1200;
+  animation: floatCard 4.2s ease-in-out infinite;
+}
+
+.birthday-notice.floating .notice-body {
+  animation: bobText 3.6s ease-in-out infinite;
+}
+
+/* -------- banner (plantillas) -------- */
+.birthday-notice.banner {
+  width: 100%;
+  max-width: 100%;
+  padding: 24px 28px;
+  border-radius: 22px;
+  margin-bottom: 20px;
+  animation: bannerGlow 5s ease-in-out infinite;
+}
+
+.birthday-notice.banner .notice-body {
+  max-width: 980px;
+  animation: bobText 4.5s ease-in-out infinite;
+}
+
+.birthday-notice.banner .notice-list {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+/* -------- contenido -------- */
+.notice-body {
+  position: relative;
+  z-index: 2;
+}
+
+.notice-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(251, 146, 60, 0.25);
+  padding: 6px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #c2410c;
+}
+
+.badge-icon { font-size: 15px; }
+
+.notice-kicker {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #be6b4a;
+}
+
+.notice-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.15;
+  color: #7c2d12;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.banner .notice-title { font-size: 30px; }
+
+.notice-message {
+  margin: 10px 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #6b4a3a;
+}
+
+.notice-list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.notice-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.person {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b3424;
+}
+
+.when {
+  font-size: 11px;
+  font-weight: 700;
+  color: #c2410c;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.notice-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #9a3412;
+}
+
+.cta-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.birthday-notice:hover .cta-arrow { transform: translateX(5px); }
+
+.notice-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #9a5b47;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.notice-close:hover { background: #fff; color: #7c2d12; }
+
+/* -------- nubecita -------- */
+.cloud-tail {
+  position: absolute;
+  left: 18px;
+  bottom: -10px;
+  z-index: 1;
+  width: 80px;
+  height: 30px;
+}
+
+.cloud-tail span {
+  position: absolute;
+  background: #fff7f1;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  border-radius: 999px;
+}
+
+.cloud-tail span:nth-child(1) { width: 34px; height: 18px; left: 0; bottom: 10px; }
+.cloud-tail span:nth-child(2) { width: 22px; height: 14px; left: 26px; bottom: 4px; }
+.cloud-tail span:nth-child(3) { width: 12px; height: 10px; left: 44px; bottom: 0; border-radius: 50%; }
+
+/* -------- confeti / serpentinas -------- */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.piece, .ribbon {
+  position: absolute;
+  top: -20px;
+  opacity: 0.85;
+  animation: confettiFall linear infinite;
+}
+
+.piece {
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.ribbon {
+  width: 8px;
+  height: 26px;
+  border-radius: 999px;
+  transform-origin: center;
+  animation-name: ribbonSway;
+}
+
+.p1 { left: 8%;  background: #f59e0b; animation-duration: 5.5s; animation-delay: 0s; }
+.p2 { left: 18%; background: #fb7185; animation-duration: 6.2s; animation-delay: 1.2s; width: 8px; height: 8px; border-radius: 50%; }
+.p3 { left: 30%; background: #60a5fa; animation-duration: 5.8s; animation-delay: 0.6s; }
+.p4 { left: 44%; background: #a78bfa; animation-duration: 6.8s; animation-delay: 2s; width: 7px; height: 16px; }
+.p5 { left: 58%; background: #34d399; animation-duration: 5.2s; animation-delay: 1.5s; width: 9px; height: 9px; border-radius: 50%; }
+.p6 { left: 68%; background: #f97316; animation-duration: 6.5s; animation-delay: 0.3s; }
+.p7 { left: 78%; background: #f472b6; animation-duration: 5.9s; animation-delay: 2.4s; width: 8px; height: 8px; border-radius: 50%; }
+.p8 { left: 86%; background: #fbbf24; animation-duration: 6.1s; animation-delay: 0.9s; }
+.p9 { left: 92%; background: #818cf8; animation-duration: 5.4s; animation-delay: 1.8s; width: 7px; height: 12px; }
+.p10{ left: 52%; background: #fb7185; animation-duration: 7s;   animation-delay: 3s; width: 6px; height: 6px; border-radius: 50%; }
+
+.r1 { left: 24%; background: linear-gradient(#fb7185, #fda4af); animation-duration: 4.8s; animation-delay: 0.4s; height: 30px; }
+.r2 { left: 62%; background: linear-gradient(#f59e0b, #fde68a); animation-duration: 5.3s; animation-delay: 1.7s; height: 34px; }
+.r3 { left: 82%; background: linear-gradient(#a78bfa, #ddd6fe); animation-duration: 4.6s; animation-delay: 2.8s; height: 28px; }
+
+@keyframes confettiFall {
+  0%   { transform: translateY(-10px) rotate(0deg) scale(1); opacity: 0; }
+  10%  { opacity: 0.9; }
+  100% { transform: translateY(360px) rotate(360deg) scale(0.9); opacity: 0; }
+}
+
+@keyframes ribbonSway {
+  0%   { transform: translateY(-10px) rotate(0deg) skewX(0deg); opacity: 0; }
+  10%  { opacity: 0.8; }
+  50%  { transform: translateY(160px) rotate(25deg) skewX(12deg); }
+  100% { transform: translateY(360px) rotate(-20deg) skewX(-10deg); opacity: 0; }
+}
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25%      { transform: translateY(-7px) rotate(-0.4deg); }
+  50%      { transform: translateY(-3px) rotate(0.4deg); }
+  75%      { transform: translateY(-9px) rotate(-0.2deg); }
+}
+
+@keyframes bobText {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+@keyframes bannerGlow {
+  0%, 100% { box-shadow: 0 16px 40px rgba(180, 83, 9, 0.12); }
+  50%      { box-shadow: 0 20px 48px rgba(251, 146, 60, 0.22); }
+}
+
+@media (max-width: 640px) {
+  .birthday-notice.floating {
+    right: 12px;
+    left: 12px;
+    bottom: 14px;
+    width: auto;
+  }
+  .notice-title { font-size: 22px; }
+  .banner .notice-title { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .birthday-notice.floating,
+  .birthday-notice.banner,
+  .birthday-notice.floating .notice-body,
+  .birthday-notice.banner .notice-body,
+  .piece, .ribbon {
+    animation: none !important;
+  }
+}

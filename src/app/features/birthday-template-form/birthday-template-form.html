@@ -1,90 +1,88 @@
 <div class="page-container">
 
-  <h1 class="page-title">
-    Plantilla de cumpleaños
-  </h1>
-
+  <h1 class="page-title">{{ isEdit ? 'Editar plantilla' : 'Nueva plantilla de cumpleaños' }}</h1>
   <p class="page-subtitle">
-    Crea y personaliza plantillas de felicitación de cumpleaños.
+    Personaliza la felicitación de cumpleaños. El sistema siempre incluirá el mensaje principal de EPQ con el nombre del empleado.
   </p>
 
   <div class="form-card">
+    <p class="feedback error" *ngIf="error">{{ error }}</p>
+    <p class="feedback success" *ngIf="success">{{ success }}</p>
 
     <div class="form-group">
-
-      <label>
-        Nombre de la plantilla
-      </label>
-
-      <input
-        type="text"
-        [(ngModel)]="template.name">
-
+      <label>Nombre de la plantilla</label>
+      <input type="text" [(ngModel)]="template.name" placeholder="Ej: Felicitación cálida EPQ">
     </div>
 
     <div class="form-group">
-
-      <label>
-        Mensaje de cumpleaños
-      </label>
-
+      <label>Mensaje del jefe (opcional)</label>
       <textarea
-        rows="5"
-        [(ngModel)]="template.message"></textarea>
-
+        rows="4"
+        [(ngModel)]="template.message"
+        placeholder="Escribe aquí un mensaje personal del jefe. Si lo dejas vacío, solo se enviará el mensaje principal de EPQ."></textarea>
+      <small class="hint">Opcional. Se mostrará como una nota adicional debajo del mensaje principal de EPQ.</small>
     </div>
 
     <div class="form-group">
-
-      <label>
-        Imagen
-      </label>
-
+      <label>Imagen de la plantilla</label>
       <input
-        id="template-image"
-        type="file"
-        accept="image/*"
-        (change)="onFileSelected($event)"
-        hidden>
-      <label class="btn btn-primary" for="template-image">Seleccionar imagen</label>
-      <span class="file-name" aria-live="polite">{{ selectedFileName }}</span>
-
+        type="url"
+        [(ngModel)]="template.imageUrl"
+        (ngModelChange)="onImageUrlChange($event)"
+        placeholder="Pega aquí una URL de imagen (https://...)">
+      <small class="hint">Puedes pegar una URL o seleccionar una imagen desde tu equipo.</small>
     </div>
 
-    <div
-      class="preview"
-      *ngIf="previewImage">
-
-      <h3>
-        Vista previa
-      </h3>
-
-      <img
-        [src]="previewImage"
-        alt="Vista previa de la plantilla">
-
+    <div class="form-group">
+      <label>Seleccionar imagen desde tu equipo</label>
+      <input id="template-image" type="file" accept="image/*" (change)="onFileSelected($event)" hidden>
+      <div class="file-row">
+        <label class="btn btn-primary" for="template-image">Seleccionar imagen</label>
+        <span class="file-name" aria-live="polite">{{ selectedFileName }}</span>
+      </div>
+      <small class="hint" *ngIf="localImageWarning">{{ localImageWarning }}</small>
     </div>
 
     <div class="checkbox-container">
-
-      <input
-        type="checkbox"
-        [(ngModel)]="template.active">
-
-      <label>
-        Plantilla activa
-      </label>
-
+      <input type="checkbox" [(ngModel)]="template.active" id="tpl-active">
+      <label for="tpl-active">Plantilla activa</label>
     </div>
 
-    <button
-      class="btn btn-success"
-      (click)="save()">
+    <div class="preview-wrap">
+      <h3 class="preview-title">Vista previa del mensaje</h3>
 
-      Guardar plantilla
+      <div class="preview-card">
+        <div class="preview-card-top">
+          <span class="preview-brand">Empresas Públicas del Quindío</span>
+          <span class="preview-subject">Feliz cumpleaños, {{ sampleName }}</span>
+        </div>
 
-    </button>
+        <div class="preview-card-body">
+          <div class="preview-image" *ngIf="previewImage">
+            <img [src]="previewImage" alt="Imagen de la plantilla">
+          </div>
+
+          <p class="preview-main">
+            Desde Empresas Públicas del Quindío te deseamos un feliz cumpleaños, <strong>{{ sampleName }}</strong>.
+            Gracias por la labor que haces en <strong>Gerencia</strong> todos los días y por el esfuerzo que aportas para hacer crecer nuestra empresa.
+          </p>
+
+          <div class="preview-note" *ngIf="template.message?.trim()">
+            <p class="preview-note-label">Nota del jefe</p>
+            <p class="preview-note-text">{{ previewBossMessage() }}</p>
+          </div>
+
+          <p class="preview-sign">Con aprecio,<br><strong>Empresas Públicas del Quindío (EPQ)</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn btn-primary" type="button" routerLink="/birthday-templates">Cancelar</button>
+      <button class="btn btn-success" type="button" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Guardando...' : 'Guardar plantilla' }}
+      </button>
+    </div>
 
   </div>
-
 </div>

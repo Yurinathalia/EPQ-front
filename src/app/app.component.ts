@@ -86,6 +86,11 @@ export class AppComponent {
     return this.router.url.split('?')[0] === '/login';
   }
 
+  get isBirthdayTemplatesRoute(): boolean {
+    const ruta = this.router.url.split('?')[0];
+    return ruta === '/birthday-templates' || ruta === '/birthday-template-form';
+  }
+
   get tituloPagina(): string {
     const ruta = this.router.url.split('?')[0];
     if (this.titulos[ruta]) return this.titulos[ruta];

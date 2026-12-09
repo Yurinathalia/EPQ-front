@@ -1,111 +1,46 @@
 <div class="page-container">
 
-  <h1 class="page-title">
-    Cumpleaños
-  </h1>
+  <h1 class="page-title">Cumpleaños</h1>
+  <p class="page-subtitle">Próximos cumpleaños de los empleados</p>
 
-  <p class="page-subtitle">
-    Próximos cumpleaños de los empleados
-  </p>
+  <div class="feedback" *ngIf="feedback" [class.success]="feedbackType==='success'" [class.error]="feedbackType==='error'" [class.info]="feedbackType==='info'">
+    {{ feedback }}
+    <button *ngIf="pendingUndo" class="btn-undo" type="button" (click)="undoSend()">Deshacer envío ({{ pendingUndo.seconds }}s)</button>
+  </div>
 
   <div class="filters">
-
-    <input
-      type="text"
-      placeholder="Buscar empleado"
-      [(ngModel)]="searchTerm"
-      (input)="filterBirthdays()">
-
+    <input type="text" placeholder="Buscar empleado" [(ngModel)]="searchTerm" (input)="filterBirthdays()">
   </div>
 
   <table *ngIf="!loading">
-
     <thead>
-
       <tr>
-
         <th>Documento</th>
-
         <th>Empleado</th>
-
         <th>Dependencia</th>
-
         <th>Cumpleaños</th>
-
         <th>Estado</th>
-
         <th>Acciones</th>
-
       </tr>
-
     </thead>
-
     <tbody>
-
-      <tr
-        *ngFor="let birthday of filteredBirthdays">
-
+      <tr *ngFor="let birthday of filteredBirthdays">
+        <td>{{ birthday.documentNumber }}</td>
+        <td>{{ nameOf(birthday) }}</td>
+        <td>{{ birthday.dependencyName }}</td>
+        <td>{{ birthday.birthDate | date:'d \'de\' MMMM' }}</td>
         <td>
-
-          {{ birthday.documentNumber }}
-
+          <span *ngIf="birthday.notificationSent" class="badge badge-success">Enviado</span>
+          <span *ngIf="!birthday.notificationSent" class="badge badge-warning">Pendiente</span>
         </td>
-
         <td>
-
-          {{ birthday.firstName }}
-          {{ birthday.lastName }}
-
-        </td>
-
-        <td>
-
-          {{ birthday.dependencyName }}
-
-        </td>
-
-        <td>
-
-          {{ birthday.birthDate }}
-
-        </td>
-
-        <td>
-
-          <span
-            *ngIf="birthday.notificationSent"
-            class="badge badge-success">
-
-            Enviado
-
-          </span>
-
-          <span
-            *ngIf="!birthday.notificationSent"
-            class="badge badge-warning">
-
-            Pendiente
-
-          </span>
-
-        </td>
-
-        <td>
-
-          <button
-            class="btn btn-primary"
-            (click)="sendGreeting(birthday)">
-
-            Enviar felicitación
-
+          <button class="btn btn-primary" (click)="sendGreeting(birthday)" [disabled]="sendingId === (birthday.employeeId ?? birthday.id)">
+            {{ sendingId === (birthday.employeeId ?? birthday.id) ? 'Enviando...' : 'Enviar felicitación' }}
           </button>
-
         </td>
-
       </tr>
-
     </tbody>
-
   </table>
 
+  <div *ngIf="!loading && filteredBirthdays.length === 0" class="empty">No hay cumpleaños para mostrar.</div>
 </div>

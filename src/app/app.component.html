@@ -140,6 +140,10 @@
       </div>
     </div>
 
-    <router-outlet></router-outlet>
+    <div class="page-body" [class.login-page-body]="isLoginRoute">
+      <router-outlet></router-outlet>
+    </div>
   </main>
+
+  <app-birthday-notice *ngIf="!isLoginRoute && !isBirthdayTemplatesRoute"></app-birthday-notice>
 </div>

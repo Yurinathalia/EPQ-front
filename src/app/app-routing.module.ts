@@ -36,6 +36,7 @@ const routes: Routes = [
   { path: 'birthdays', component: BirthdaysComponent, canActivate: [authGuard] },
   { path: 'birthday-templates', component: BirthdayTemplatesComponent, canActivate: [authGuard] },
   { path: 'birthday-template-form', component: BirthdayTemplateFormComponent, canActivate: [authGuard] },
+  { path: 'birthday-template-form/:id', component: BirthdayTemplateFormComponent, canActivate: [authGuard] },
   { path: '**', redirectTo: 'dashboard' }
 ];
 
