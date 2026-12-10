@@ -1,17 +1,30 @@
 <div class="page-container">
 
-  <div class="employee-toolbar">
-    <button class="btn-add" (click)="openCreateEmployee()">Agregar Usuario</button>
+  <div class="employee-dashboard">
+
+  <div class="dashboard-actions">
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+
+      <input
+        type="text"
+        placeholder="Buscar por nombre, documento o teléfono..."
+        [(ngModel)]="searchTerm"
+        (input)="searchEmployee()"
+      />
+    </div>
+
+    <button
+      class="btn-add"
+      (click)="openCreateEmployee()">
+      <span>+</span>
+      Agregar Usuario
+    </button>
+
   </div>
 
-  <div class="search-box">
-    <input
-      type="text"
-      placeholder="Buscar por nombre completo, documento o teléfono"
-      [(ngModel)]="searchTerm"
-      (input)="searchEmployee()"
-    />
-  </div>
+</div>
 
   <div *ngIf="searched && filteredEmployees.length === 0" class="no-results">
     No se encontraron empleados.
@@ -42,231 +55,6 @@
         </h2>
 
       </div>
-    </div>
-
-    <div *ngIf="editingEmployee?.id === employee.id" class="edit-overlay">
-      <ng-container *ngIf="editingEmployee as formEmployee">
-        <section class="edit-dialog" role="dialog" aria-modal="true" aria-labelledby="edit-title">
-          <button type="button" class="close-edit" (click)="confirmCloseEdit()">✕</button>
-          <h2 id="edit-title">Editar empleado</h2>
-          <p class="edit-id">ID del empleado: {{ formEmployee.id }} (no editable)</p>
-
-          <form (ngSubmit)="saveEmployee()">
-            <!-- DATOS PERSONALES -->
-
-            <div class="section">
-              <h3>Datos Personales</h3>
-
-              <div class="form-grid">
-                <div class="field">
-                  <label>Nombre Completo</label>
-
-                  <input [value]="getEmployeeFullName(formEmployee)" readonly />
-                </div>
-                <div class="field">
-                  <label>Documento</label>
-
-                  <input name="documentNumber" [(ngModel)]="formEmployee.documentNumber" />
-                </div>
-
-                <div class="field">
-                  <label>Sexo</label>
-
-                  <select name="sex" [(ngModel)]="formEmployee.sex">
-                    <option value="M">Masculino</option>
-
-                    <option value="F">Femenino</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label>Fecha Nacimiento</label>
-
-                  <input type="date" name="birthDate" [(ngModel)]="formEmployee.birthDate" />
-                </div>
-
-                <div class="field">
-                  <label>Ciudad</label>
-
-                  <input name="city" [(ngModel)]="formEmployee.city" />
-                </div>
-
-                <div class="field">
-                  <label>Teléfono</label>
-
-                  <input name="phone" [(ngModel)]="formEmployee.phone" />
-                </div>
-              </div>
-
-              <div class="field full-width">
-                <label>Dirección</label>
-
-                <input name="address" [(ngModel)]="formEmployee.address" />
-              </div>
-            </div>
-
-            <!-- CONTACTO -->
-
-            <div class="section">
-              <h3>Información de Contacto</h3>
-
-              <div class="form-grid">
-                <div class="field">
-                  <label>Correo Personal</label>
-
-                  <input
-                    type="email"
-                    name="personalEmail"
-                    [(ngModel)]="formEmployee.personalEmail"
-                  />
-                </div>
-
-                <div class="field">
-                  <label>Correo Institucional</label>
-
-                  <input
-                    type="email"
-                    name="institutionalEmail"
-                    [(ngModel)]="formEmployee.institutionalEmail"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <!-- INFORMACIÓN LABORAL -->
-
-            <div class="section">
-              <h3>Información Laboral</h3>
-
-              <div class="form-grid">
-                <div class="field">
-                  <label>Cargo</label>
-
-                  <input
-                    name="jobTitle"
-                    [(ngModel)]="formEmployee.jobTitle"
-                    (ngModelChange)="syncDependencyForEmployee(formEmployee)"
-                  />
-                </div>
-
-                <div class="field">
-                  <label for="edit-dependency">Dependencia</label>
-
-                  <select
-                    id="edit-dependency"
-                    name="dependencyId"
-                    [(ngModel)]="formEmployee.dependencyId"
-                    required
-                  >
-                    <option [ngValue]="null">Seleccione una dependencia</option>
-                    <option *ngFor="let dependency of dependencies" [ngValue]="dependency.id">
-                      {{ dependency.name }}
-                    </option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label>Estado</label>
-
-                  <select name="employmentStatus" [(ngModel)]="formEmployee.employmentStatus">
-                    <option value="ACTIVE">Activo</option>
-
-                    <option value="INACTIVE">Inactivo</option>
-
-                    <option value="LEAVE">Licencia</option>
-
-                    <option value="RETIRED">Retirado</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label>Número de Cuenta</label>
-
-                  <input name="accountNumber" [(ngModel)]="formEmployee.accountNumber" />
-                </div>
-
-                <div class="field">
-                  <label>Tipo de Contrato</label>
-
-                  <input
-                    name="contractType"
-                    [(ngModel)]="formEmployee.contractType"
-                    (ngModelChange)="syncDependencyForEmployee(formEmployee)"
-                  />
-                </div>
-
-                <div class="field">
-                  <label for="edit-eps">EPS</label>
-                  <input id="edit-eps" name="eps" [(ngModel)]="formEmployee.eps" />
-                </div>
-
-                <div class="field">
-                  <label>Salario</label>
-
-                  <input type="number" name="salary" [(ngModel)]="formEmployee.salary" />
-                </div>
-
-                <div class="actions">
-                </div>
-              </div>
-            </div>
-
-            <!-- FOTO -->
-
-            <div class="section">
-              <h3>Fotografía</h3>
-
-              <div class="field">
-                <div class="photo-upload-section">
-                  <label class="photo-title"> Fotografía del Empleado </label>
-
-                  <div class="photo-preview">
-                    <img *ngIf="previewImage" [src]="previewImage" />
-
-                    <div *ngIf="!previewImage" class="empty-photo">👤</div>
-                  </div>
-
-                  <input type="file" accept="image/*" (change)="onFileSelected($event)" />
-                </div>
-              </div>
-
-
-
-            </div>
-
-
-
-            <p *ngIf="saveError" class="save-error">
-              {{ saveError }}
-            </p>
-
-            <div class="edit-actions">
-              <button type="button" class="btn-cancel" (click)="confirmCloseEdit()">
-                Cancelar
-              </button>
-              <button type="submit" class="btn-save">Guardar Cambios</button>
-            </div>
-          </form>
-        </section>
-        <div *ngIf="showExitConfirmation" class="confirm-overlay">
-          <div class="confirm-dialog">
-            <h3>Confirmar salida</h3>
-
-            <p>
-              ¿Está seguro que desea salir de la edición del empleado? Los cambios que no haya
-              guardado se perderán.
-            </p>
-
-            <div class="confirm-actions">
-              <button type="button" class="btn-continue" (click)="continueEditing()">
-                Continuar editando
-              </button>
-
-              <button type="button" class="btn-exit" (click)="closeEditConfirmed()">Salir</button>
-            </div>
-          </div>
-        </div>
-      </ng-container>
     </div>
 
     <div class="employee-info">
@@ -373,40 +161,267 @@
 
     <div class="actions">
 
-  <button
-    type="button"
-    class="btn btn-success"
-    (click)="editEmployee(employee)">
-
-    Editar
-
-  </button>
-
-  <button
-    *ngIf="editingEmployee?.id !== employee.id"
-    type="button"
-    class="btn-delete"
-    (click)="deleteEmployee(employee)">
-
-    Retirar del directorio
-
-  </button>
-
-</div>
-  </div>
-
-  <div *ngIf="showCreateModal" class="edit-overlay">
-    <section class="edit-dialog" role="dialog" aria-modal="true" aria-labelledby="create-title">
       <button
         type="button"
-        class="close-edit"
-        aria-label="Cerrar formulario"
-        [disabled]="saving"
-        (click)="cancelCreateEmployee()"
-      >
-        ✕
+        class="btn btn-success"
+        (click)="editEmployee(employee)">
+
+        Editar
+
       </button>
-      <h2 id="create-title">Agregar empleado</h2>
+
+      <button
+        *ngIf="editingEmployee?.id !== employee.id"
+        type="button"
+        class="btn-delete"
+        (click)="deleteEmployee(employee)">
+
+        Retirar del directorio
+
+      </button>
+
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR EMPLEADO (fuera de la tarjeta) -->
+  <div *ngIf="editingEmployee as formEmployee"
+     class="edit-overlay edit-employee-overlay">
+
+  <section class="edit-dialog edit-employee-dialog"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="edit-title">
+      <header class="dialog-header">
+        <button type="button" class="close-edit" aria-label="Cerrar edición" (click)="confirmCloseEdit()">✕</button>
+        <h2 id="edit-title">Editar empleado</h2>
+        <p class="edit-id">ID del empleado: {{ formEmployee.id }} (no editable)</p>
+      </header>
+
+      <form (ngSubmit)="saveEmployee()">
+        <!-- DATOS PERSONALES -->
+
+        <div class="section">
+          <h3>Datos Personales</h3>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Nombre Completo</label>
+
+              <input [value]="getEmployeeFullName(formEmployee)" readonly />
+            </div>
+            <div class="field">
+              <label>Documento</label>
+
+              <input name="documentNumber" [(ngModel)]="formEmployee.documentNumber" />
+            </div>
+
+            <div class="field">
+              <label>Sexo</label>
+
+              <select name="sex" [(ngModel)]="formEmployee.sex">
+                <option value="M">Masculino</option>
+
+                <option value="F">Femenino</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Fecha Nacimiento</label>
+
+              <input type="date" name="birthDate" [(ngModel)]="formEmployee.birthDate" />
+            </div>
+
+            <div class="field">
+              <label>Ciudad</label>
+
+              <input name="city" [(ngModel)]="formEmployee.city" />
+            </div>
+
+            <div class="field">
+              <label>Teléfono</label>
+
+              <input name="phone" [(ngModel)]="formEmployee.phone" />
+            </div>
+          </div>
+
+          <div class="field full-width">
+            <label>Dirección</label>
+
+            <input name="address" [(ngModel)]="formEmployee.address" />
+          </div>
+        </div>
+
+        <!-- CONTACTO -->
+
+        <div class="section">
+          <h3>Información de Contacto</h3>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Correo Personal</label>
+
+              <input
+                type="email"
+                name="personalEmail"
+                [(ngModel)]="formEmployee.personalEmail"
+              />
+            </div>
+
+            <div class="field">
+              <label>Correo Institucional</label>
+
+              <input
+                type="email"
+                name="institutionalEmail"
+                [(ngModel)]="formEmployee.institutionalEmail"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- INFORMACIÓN LABORAL -->
+
+        <div class="section">
+          <h3>Información Laboral</h3>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Cargo</label>
+
+              <input
+                name="jobTitle"
+                [(ngModel)]="formEmployee.jobTitle"
+                (ngModelChange)="syncDependencyForEmployee(formEmployee)"
+              />
+            </div>
+
+            <div class="field">
+              <label for="edit-dependency">Dependencia</label>
+
+              <select
+                id="edit-dependency"
+                name="dependencyId"
+                [(ngModel)]="formEmployee.dependencyId"
+                required
+              >
+                <option [ngValue]="null">Seleccione una dependencia</option>
+                <option *ngFor="let dependency of dependencies" [ngValue]="dependency.id">
+                  {{ dependency.name }}
+                </option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Estado</label>
+
+              <select name="employmentStatus" [(ngModel)]="formEmployee.employmentStatus">
+                <option value="ACTIVE">Activo</option>
+
+                <option value="INACTIVE">Inactivo</option>
+
+                <option value="LEAVE">Licencia</option>
+
+                <option value="RETIRED">Retirado</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Número de Cuenta</label>
+
+              <input name="accountNumber" [(ngModel)]="formEmployee.accountNumber" />
+            </div>
+
+            <div class="field">
+              <label>Tipo de Contrato</label>
+
+              <input
+                name="contractType"
+                [(ngModel)]="formEmployee.contractType"
+                (ngModelChange)="syncDependencyForEmployee(formEmployee)"
+              />
+            </div>
+
+            <div class="field">
+              <label for="edit-eps">EPS</label>
+              <input id="edit-eps" name="eps" [(ngModel)]="formEmployee.eps" />
+            </div>
+
+            <div class="field">
+              <label>Salario</label>
+
+              <input type="number" name="salary" [(ngModel)]="formEmployee.salary" />
+            </div>
+          </div>
+        </div>
+
+        <!-- FOTO -->
+
+        <div class="section">
+          <h3>Fotografía</h3>
+
+          <div class="field">
+            <div class="photo-upload-section">
+              <label class="photo-title"> Fotografía del Empleado </label>
+
+              <div class="photo-preview">
+                <img *ngIf="previewImage" [src]="previewImage" />
+
+                <div *ngIf="!previewImage" class="empty-photo">👤</div>
+              </div>
+
+              <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+            </div>
+          </div>
+        </div>
+
+        <p *ngIf="saveError" class="save-error">
+          {{ saveError }}
+        </p>
+
+        <div class="edit-actions">
+          <button type="button" class="btn-cancel" (click)="confirmCloseEdit()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-save">Guardar Cambios</button>
+        </div>
+      </form>
+    </section>
+
+    <div *ngIf="showExitConfirmation" class="confirm-overlay">
+      <div class="confirm-dialog">
+        <h3>Confirmar salida</h3>
+
+        <p>
+          ¿Está seguro que desea salir de la edición del empleado? Los cambios que no haya
+          guardado se perderán.
+        </p>
+
+        <div class="confirm-actions">
+          <button type="button" class="btn-continue" (click)="continueEditing()">
+            Continuar editando
+          </button>
+
+          <button type="button" class="btn-exit" (click)="closeEditConfirmed()">Salir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AGREGAR EMPLEADO -->
+  <div *ngIf="showCreateModal" class="edit-overlay">
+    <section class="edit-dialog" role="dialog" aria-modal="true" aria-labelledby="create-title">
+      <header class="dialog-header">
+        <button
+          type="button"
+          class="close-edit"
+          aria-label="Cerrar formulario"
+          [disabled]="saving"
+          (click)="cancelCreateEmployee()"
+        >
+          ✕
+        </button>
+        <h2 id="create-title">Agregar empleado</h2>
+      </header>
 
       <form (ngSubmit)="saveNewEmployee()">
         <div class="section">
