@@ -34,13 +34,39 @@
           <span *ngIf="!birthday.notificationSent" class="badge badge-warning">Pendiente</span>
         </td>
         <td>
-          <button class="btn btn-primary" (click)="sendGreeting(birthday)" [disabled]="sendingId === (birthday.employeeId ?? birthday.id)">
-            {{ sendingId === (birthday.employeeId ?? birthday.id) ? 'Enviando...' : 'Enviar felicitación' }}
-          </button>
+          <ng-container *ngIf="sendMode === 'MANUAL'">
+            <button class="btn btn-primary"
+                    (click)="sendGreeting(birthday)"
+                    [disabled]="sendingId === (birthday.employeeId ?? birthday.id) || birthday.notificationSent || !!pendingUndo">
+              {{ sendingId === (birthday.employeeId ?? birthday.id) ? 'Enviando...' : (birthday.notificationSent ? 'Ya enviado' : 'Enviar felicitación') }}
+            </button>
+            <div *ngIf="birthday.notificationSent" class="sent-hint">Ya la enviaste. Solo se envía una vez.</div>
+          </ng-container>
+          <span *ngIf="sendMode === 'AUTO'" class="auto-label">
+            {{ birthday.notificationSent ? 'Envío automático realizado' : 'Se enviará automáticamente' }}
+          </span>
         </td>
       </tr>
     </tbody>
   </table>
 
   <div *ngIf="!loading && filteredBirthdays.length === 0" class="empty">No hay cumpleaños para mostrar.</div>
+
+  <div class="confirm-overlay" *ngIf="pendingSend" (click)="cancelSendConfirm()">
+    <div class="confirm-modal" role="dialog" aria-modal="true" aria-label="Confirmar envío" (click)="$event.stopPropagation()">
+      <div class="confirm-icon mail">&#9993;</div>
+      <h3 class="confirm-title">Enviar felicitación</h3>
+      <p class="confirm-text">
+        ¿Quieres enviar la felicitación de cumpleaños a
+        <strong>{{ nameOf(pendingSend!) }}</strong>?
+        Se enviará al correo registrado.
+      </p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" type="button" (click)="cancelSendConfirm()" [disabled]="sendingId">Cancelar</button>
+        <button class="btn btn-primary" type="button" (click)="confirmSend()" [disabled]="sendingId">
+          {{ sendingId ? 'Enviando...' : 'Sí, enviar' }}
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

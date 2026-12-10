@@ -18,12 +18,31 @@ export class BirthdaysComponent implements OnInit {
   feedbackType: 'success' | 'error' | 'info' = 'info';
   sendingId: number | null = null;
   pendingUndo: { logId: number; name: string; seconds: number; timer?: any } | null = null;
+  pendingSend: Birthday | null = null;
+  sendMode: 'MANUAL' | 'AUTO' = 'MANUAL';
 
   constructor(private birthdayService: BirthdayService) {}
 
   ngOnInit(): void {
     this.loadBirthdays();
+    this.birthdayService.getSettings().subscribe({ next: (s) => this.sendMode = s?.sendMode || 'MANUAL', error: () => this.sendMode = 'MANUAL' });
     this.birthdayService.getTemplates().subscribe({ next: (t) => this.templates = (t || []).filter(x => x.active) });
+  }
+
+  private normalize(b: any): Birthday {
+    const rawSent = b.notificationSent ?? b.notification_sent;
+    return {
+      ...b,
+      employeeId: b.employeeId ?? b.employee_id ?? b.id,
+      documentNumber: b.documentNumber ?? b.document_number ?? '',
+      firstName: b.firstName ?? b.first_name ?? '',
+      lastName: b.lastName ?? b.last_name ?? '',
+      fullName: b.fullName ?? b.full_name ?? '',
+      dependencyName: b.dependencyName ?? b.dependency_name ?? '',
+      birthDate: b.birthDate ?? b.birth_date ?? '',
+      nextBirthday: b.nextBirthday ?? b.next_birthday,
+      notificationSent: rawSent === true || rawSent === 1 || rawSent === '1',
+    } as Birthday;
   }
 
   loadBirthdays(): void {
@@ -31,8 +50,9 @@ export class BirthdaysComponent implements OnInit {
     const month = new Date().getMonth() + 1;
     this.birthdayService.getBirthdaysByMonth(month).subscribe({
       next: (response: Birthday[]) => {
-        this.birthdays = response;
-        this.filteredBirthdays = response;
+        const list = (response || []).map((b: any) => this.normalize(b));
+        this.birthdays = list;
+        this.filteredBirthdays = list;
         this.loading = false;
       },
       error: () => { this.loading = false; }
@@ -56,12 +76,25 @@ export class BirthdaysComponent implements OnInit {
   sendGreeting(birthday: Birthday): void {
     const id = birthday.employeeId ?? birthday.id;
     if (!id) return;
-    if (!confirm(`Enviar felicitación de cumpleaños a ${this.nameOf(birthday)}?`)) return;
+    this.pendingSend = birthday;
+  }
+
+  cancelSendConfirm(): void {
+    if (this.sendingId) return;
+    this.pendingSend = null;
+  }
+
+  confirmSend(): void {
+    const birthday = this.pendingSend;
+    if (!birthday) return;
+    const id = birthday.employeeId ?? birthday.id;
+    if (!id) return;
     this.sendingId = id;
     this.feedback = '';
     this.birthdayService.sendTest(id).subscribe({
       next: (res: any) => {
         this.sendingId = null;
+        this.pendingSend = null;
         if (res.status === 'PENDING') {
           this.feedbackType = 'info';
           this.feedback = `Felicitación para ${this.nameOf(birthday)} programada. Puedes deshacer en ${res.undoSeconds || 20} segundos.`;
@@ -77,6 +110,7 @@ export class BirthdaysComponent implements OnInit {
       },
       error: (err) => {
         this.sendingId = null;
+        this.pendingSend = null;
         this.feedbackType = 'error';
         this.feedback = err?.error?.message || err?.error?.error || 'No se pudo enviar la felicitación.';
       }

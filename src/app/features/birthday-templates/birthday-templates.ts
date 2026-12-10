@@ -17,6 +17,7 @@ export class BirthdayTemplatesComponent implements OnInit {
   savingSettings = false;
   pendingDelete: BirthdayTemplate | null = null;
   deleting = false;
+  brokenImages = new Set<number>();
 
   constructor(private birthdayService: BirthdayService, private router: Router) {}
 
@@ -125,5 +126,17 @@ export class BirthdayTemplatesComponent implements OnInit {
       next: (s) => { this.settings = s; this.savingSettings = false; this.success = okMsg; this.load(); },
       error: (err) => { this.savingSettings = false; this.error = err?.error?.message || err?.error?.error || 'No se pudo guardar la configuración.'; }
     });
+  }
+
+  markImageBroken(template: BirthdayTemplate): void {
+    if (template.id != null) this.brokenImages.add(template.id);
+  }
+
+  isImageBroken(template: BirthdayTemplate): boolean {
+    return template.id != null && this.brokenImages.has(template.id);
+  }
+
+  isExternalImage(url?: string | null): boolean {
+    return !!url && /^https?:\/\//i.test(url);
   }
 }

@@ -32,7 +32,7 @@ export class BirthdayNoticeComponent implements OnInit {
 
     this.birthdayService.getUpcoming(7).subscribe({
       next: (data) => {
-        this.birthdays = data ?? [];
+        this.birthdays = (data ?? []).map((b: any) => this.normalize(b));
         this.loading = false;
       },
       error: () => {
@@ -40,6 +40,21 @@ export class BirthdayNoticeComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  private normalize(b: any): Birthday {
+    const rawSent = b.notificationSent ?? b.notification_sent;
+    return {
+      ...b,
+      employeeId: b.employeeId ?? b.employee_id ?? b.id,
+      firstName: b.firstName ?? b.first_name ?? '',
+      lastName: b.lastName ?? b.last_name ?? '',
+      fullName: b.fullName ?? b.full_name ?? '',
+      dependencyName: b.dependencyName ?? b.dependency_name ?? '',
+      birthDate: b.birthDate ?? b.birth_date ?? '',
+      nextBirthday: b.nextBirthday ?? b.next_birthday,
+      notificationSent: rawSent === true || rawSent === 1 || rawSent === '1',
+    } as Birthday;
   }
 
   get hasBirthdays(): boolean {
@@ -72,28 +87,31 @@ export class BirthdayNoticeComponent implements OnInit {
     const upcomingText = this.upcomingText(upcoming);
 
     if (today.length > 0) {
-      const names = today.map((b) => this.nameWithDependency(b)).join(', ');
-      let base = '';
-      if (this.sendMode === 'AUTO') {
-        base = today.length === 1
-          ? `Ya se le envió un mensaje de felicitación a ${names}.`
-          : `Ya se les envió un mensaje de felicitación a ${names}.`;
-      } else {
-        base = today.length === 1
-          ? `Envíale felicitaciones a ${names}.`
-          : `Envíales felicitaciones a ${names}.`;
-      }
+      const parts = today.map((b) => this.todayActionText(b));
+      const base = parts.join(' ');
       return upcomingText ? `${base} ${upcomingText}` : base;
     }
 
-    const next = upcoming.slice(0, 3).map((b) => `${this.nameWithDependency(b)} (${this.dayLabel(b.nextBirthday || b.birthDate)})`).join(', ');
+    const next = upcoming.slice(0, 3).map((b) => `${this.nameWithDependency(b)} (${this.birthDateLabel(b)})`).join(', ');
     const extra = upcoming.length > 3 ? ` y ${upcoming.length - 3} más` : '';
     return `Próximos cumpleaños: ${next}${extra}. Prepara una felicitación para que su día se sienta especial.`;
   }
 
+  private todayActionText(b: Birthday): string {
+    const who = this.nameWithDependency(b);
+    const date = this.birthDateLabel(b);
+    if (b.notificationSent) {
+      return `Ya enviaste la felicitación a ${who} (${date}).`;
+    }
+    if (this.sendMode === 'AUTO') {
+      return `La felicitación para ${who} (${date}) se enviará automáticamente.`;
+    }
+    return `Envíale felicitaciones a ${who} (${date}).`;
+  }
+
   private upcomingText(upcoming: Birthday[]): string {
     if (upcoming.length === 0) return '';
-    const next = upcoming.slice(0, 2).map((b) => `${this.nameWithDependency(b)} (${this.dayLabel(b.nextBirthday || b.birthDate)})`).join(', ');
+    const next = upcoming.slice(0, 2).map((b) => `${this.nameWithDependency(b)} (${this.birthDateLabel(b)})`).join(', ');
     const extra = upcoming.length > 2 ? ` y ${upcoming.length - 2} más` : '';
     return `Próximamente: ${next}${extra}.`;
   }
@@ -106,6 +124,16 @@ export class BirthdayNoticeComponent implements OnInit {
     const fullName = this.name(b);
     const dep = (b.dependencyName || '').trim();
     return dep ? `${fullName} (${dep})` : fullName;
+  }
+
+  birthDateLabel(b: Birthday): string {
+    const dateStr = b.nextBirthday || b.birthDate;
+    if (!dateStr) return '';
+    const d = new Date(dateStr + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    const day = d.getDate();
+    const month = d.toLocaleDateString('es-CO', { month: 'long' });
+    return `${day} de ${month}`;
   }
 
   dayLabel(dateStr?: string): string {

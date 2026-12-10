@@ -17,6 +17,7 @@ export class BirthdayTemplateFormComponent implements OnInit {
   };
 
   previewImage: string | null = null;
+  previewImageError = false;
   selectedFileName = 'Ningún archivo seleccionado';
   localImageWarning = '';
   saving = false;
@@ -40,6 +41,7 @@ export class BirthdayTemplateFormComponent implements OnInit {
         next: (t) => {
           this.template = { ...t, imageUrl: t.imageUrl ?? '' };
           this.previewImage = t.imageUrl || null;
+        this.previewImageError = false;
           if (t.imageUrl && t.imageUrl.startsWith('data:image/')) {
             this.selectedFileName = 'Imagen cargada (local)';
             this.pendingImageDataUrl = t.imageUrl;
@@ -66,6 +68,7 @@ export class BirthdayTemplateFormComponent implements OnInit {
       const result = typeof reader.result === 'string' ? reader.result : null;
       if (!result) return;
       this.previewImage = result;
+        this.previewImageError = false;
       const sizeKb = Math.round((result.length * 3) / 4 / 1024);
       if (sizeKb <= 350) {
         this.pendingImageDataUrl = result;
@@ -92,6 +95,10 @@ export class BirthdayTemplateFormComponent implements OnInit {
       this.previewImage = this.pendingImageDataUrl;
       if (!this.pendingImageDataUrl) this.selectedFileName = 'Ningún archivo seleccionado';
     }
+  }
+
+  onPreviewImageError(): void {
+    this.previewImageError = true;
   }
 
   previewBossMessage(): string {

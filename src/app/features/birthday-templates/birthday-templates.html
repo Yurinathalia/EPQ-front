@@ -64,8 +64,14 @@
       </div>
 
       <div class="image-container">
-        <img *ngIf="template.imageUrl" [src]="template.imageUrl" alt="Plantilla de cumpleaños" />
+        <img *ngIf="template.imageUrl && !isImageBroken(template)" [src]="template.imageUrl" alt="Plantilla de cumpleaños" (error)="markImageBroken(template)" />
         <div class="image-placeholder" *ngIf="!template.imageUrl">&#127874;</div>
+        <div class="image-url-fallback" *ngIf="template.imageUrl && isImageBroken(template)">
+          <span class="url-icon">&#128279;</span>
+          <p class="url-title">No se pudo mostrar la imagen</p>
+          <p class="url-sub">La URL se guardó, pero no permite vista previa aquí.</p>
+          <a class="url-link" [href]="template.imageUrl" target="_blank" rel="noopener noreferrer">Abrir imagen</a>
+        </div>
       </div>
 
       <h3>{{ template.name }}</h3>

@@ -58,8 +58,16 @@
         </div>
 
         <div class="preview-card-body">
-          <div class="preview-image" *ngIf="previewImage">
-            <img [src]="previewImage" alt="Imagen de la plantilla">
+          <div class="preview-image" *ngIf="previewImage && !previewImageError">
+            <img [src]="previewImage" alt="Imagen de la plantilla" (error)="onPreviewImageError()">
+          </div>
+          <div class="preview-image preview-image-fallback" *ngIf="previewImage && previewImageError">
+            <div class="preview-url-msg">
+              <span class="url-icon">&#128279;</span>
+              <p class="url-title">No se pudo mostrar la imagen</p>
+              <p class="url-sub">La URL se guardó, pero no permite vista previa aquí. Puedes abrirla para comprobarla.</p>
+              <a class="url-link" [href]="previewImage" target="_blank" rel="noopener noreferrer">Abrir imagen</a>
+            </div>
           </div>
 
           <p class="preview-main">
