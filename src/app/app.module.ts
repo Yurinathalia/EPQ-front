@@ -1,4 +1,6 @@
-import { NgModule } from '@angular/core';
+import { LOCALE_ID, NgModule } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
 import { BrowserModule } from '@angular/platform-browser';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
@@ -29,6 +31,8 @@ import { BirthdaysComponent } from './features/birthdays/birthdays';
 import { BirthdayTemplatesComponent } from './features/birthday-templates/birthday-templates';
 import { BirthdayTemplateFormComponent } from './features/birthday-template-form/birthday-template-form';
 import { BirthdayNoticeComponent } from './features/layout/birthday-notice/birthday-notice.component';
+
+registerLocaleData(localeEs);
 
 @NgModule({
   declarations: [
@@ -65,7 +69,8 @@ import { BirthdayNoticeComponent } from './features/layout/birthday-notice/birth
   ],
   providers: [
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
-    provideCharts(withDefaultRegisterables())
+    provideCharts(withDefaultRegisterables()),
+    { provide: LOCALE_ID, useValue: 'es-CO' }
   ],
   bootstrap: [AppComponent]
 })
