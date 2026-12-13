@@ -67,6 +67,11 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    // Sin sesion no se consultan endpoints protegidos (evita 401 en consola).
+    if (!this.hasSession()) {
+      return;
+    }
+
     this.cargar();
 
     this.sub.add(this.socket.onCambio().subscribe(() => this.cargar()));
@@ -283,6 +288,14 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     if (this.pendiente) {
       this.pendiente = false;
       this.cargar();
+    }
+  }
+
+  private hasSession(): boolean {
+    try {
+      return typeof localStorage !== 'undefined' && !!localStorage.getItem('epq_access_token');
+    } catch {
+      return false;
     }
   }
 }

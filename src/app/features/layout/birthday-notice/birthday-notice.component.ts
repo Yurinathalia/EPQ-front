@@ -25,6 +25,12 @@ export class BirthdayNoticeComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // Evita llamadas protegidas antes de iniciar sesion (evita 401 en consola).
+    if (!this.hasSession()) {
+      this.loading = false;
+      return;
+    }
+
     this.birthdayService.getSettings().subscribe({
       next: (s: BirthdaySettings) => { this.sendMode = s?.sendMode || 'MANUAL'; },
       error: () => { this.sendMode = 'MANUAL'; }
@@ -40,6 +46,14 @@ export class BirthdayNoticeComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  private hasSession(): boolean {
+    try {
+      return typeof localStorage !== 'undefined' && !!localStorage.getItem('epq_access_token');
+    } catch {
+      return false;
+    }
   }
 
   private normalize(b: any): Birthday {
