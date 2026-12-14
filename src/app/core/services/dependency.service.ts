@@ -17,4 +17,8 @@ export class DependencyService {
   getParents(): Observable<DependencyParent[]> {
     return this.http.get<DependencyParent[]>(`${this.apiUrl}/roots`);
   }
+
+  getById(id: number): Observable<Dependency> {
+    return this.http.get<Dependency>(`${this.apiUrl}/${id}`);
+  }
 }

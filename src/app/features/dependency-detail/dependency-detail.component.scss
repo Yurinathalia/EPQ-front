@@ -1,44 +1,74 @@
-.dependency-card{
-
+﻿.dependency-card{
   background:white;
-
   border-radius:18px;
-
   padding:24px;
+  border-left: 6px solid var(--info);
+}
 
-  border-left:
-  6px solid var(--info);
-
+.back-btn {
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #1e3a8a;
+  cursor: pointer;
+  font: inherit;
 }
 
 .detail-header {
-
   margin-bottom: 25px;
+}
 
+.eyebrow {
+  margin: 0 0 6px;
+  color: #64748b;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .detail-header p {
-
   margin-top: 10px;
-
   color: #64748b;
-
 }
 
 .detail-info {
-
   display: flex;
-
   gap: 40px;
-
   margin-top: 25px;
-
+  flex-wrap: wrap;
 }
 
 .detail-info div {
-
   display: flex;
-
   flex-direction: column;
+  gap: 4px;
+}
 
+.employees-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.employees-table th,
+.employees-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.employees-table th {
+  color: #1e3a8a;
+  font-weight: 600;
+  background: #f8fafc;
+}
+
+.no-employees {
+  color: #64748b;
+}
+
+.employee-error {
+  color: #b91c1c;
 }

@@ -1,55 +1,118 @@
-<section class="page-container">
+﻿<section class="page-container">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Mapa de dependencias</p>
+      <h1>{{ selectedParent || 'Dependencias' }}</h1>
+      <p class="subtitle">
+        Haz clic en una subdependencia para ver sus subniveles. Usa "Ver empleados" para abrir la lista de personas de esa área.
+      </p>
+    </div>
+  </div>
 
-  <p *ngIf="loadingDependencies" role="status">Cargando dependencias...</p>
-  <p *ngIf="dependencyLoadError" class="employee-error" role="alert">
-    {{ dependencyLoadError }}
-  </p>
+  <p *ngIf="loadingDependencies" class="status-msg" role="status">Cargando dependencias...</p>
+  <p *ngIf="dependencyLoadError" class="employee-error" role="alert">{{ dependencyLoadError }}</p>
 
-  <p *ngIf="!loadingDependencies && !dependencyLoadError && parentDependencies.length === 0">
+  <p *ngIf="!loadingDependencies && !dependencyLoadError && parentDependencies.length === 0" class="status-msg">
     No hay dependencias principales registradas.
   </p>
 
-  <section *ngIf="selectedParent" class="dependency-section">
-    <h2>{{ selectedParent }}</h2>
+  <div class="mindmap" *ngIf="!loadingDependencies && !dependencyLoadError && (selectedParentId !== null || selectedRootDependency)">
+    <div class="mindmap-root">
+      <div class="root-pill">
+        <span class="root-pill__label">{{ selectedParent }}</span>
+        <button
+          *ngIf="selectedRootDependency"
+          type="button"
+          class="root-pill__action"
+          (click)="openRootEmployees()"
+          title="Ver empleados de esta dependencia">
+          Ver empleados
+        </button>
+      </div>
+    </div>
 
-    <p *ngIf="selectedParentId !== null && selectedChildDependencies.length === 0">
-      Esta dependencia no tiene subdependencias registradas.
+    <p *ngIf="rootNodes.length === 0" class="status-msg">
+      Esta dependencia no tiene subdependencias registradas. Puedes ver los empleados asignados directamente con "Ver empleados".
     </p>
 
-    <div class="dependency-grid" *ngIf="selectedDependencies.length > 0">
-      <article class="dependency-card" *ngFor="let dependency of selectedDependencies">
-        <h3>
-          {{ dependency.id === selectedParentEmployeeDependency?.id
-            ? ' ' + selectedParent
-            : dependency.name }}
-        </h3>
-
-        <button
-          type="button"
-          [disabled]="loadingEmployees"
-          (click)="toggleEmployees(dependency)">
-          {{ selectedDependencyId === dependency.id ? 'Ocultar empleados' : 'Ver empleados' }}
-        </button>
-
-        <div *ngIf="selectedDependencyId === dependency.id" class="dependency-employees">
-          <p *ngIf="loadingEmployees" role="status">Cargando empleados...</p>
-          <p *ngIf="employeeLoadError" class="employee-error" role="alert">
-            {{ employeeLoadError }}
-          </p>
-          <p
-            *ngIf="!loadingEmployees && !employeeLoadError && dependencyEmployees.length === 0"
-            class="no-employees">
-            No hay empleados registrados en esta dependencia.
-          </p>
-          <ul *ngIf="!loadingEmployees && dependencyEmployees.length > 0">
-            <li *ngFor="let employee of dependencyEmployees">
-              <strong>{{ getEmployeeName(employee) || 'Nombre no registrado' }}</strong>
-              <span>{{ employee.jobTitle || 'Cargo no registrado' }}</span>
-              <small *ngIf="employee.documentNumber">Documento: {{ employee.documentNumber }}</small>
-            </li>
-          </ul>
+    <!-- Level 0: direct children of the main dependency -->
+    <div class="mind-level" *ngIf="rootNodes.length > 0">
+      <div class="mind-level__label">Subdependencias / áreas</div>
+      <div class="mind-nodes">
+        <div class="mind-node-wrap" *ngFor="let node of rootNodes; trackBy: trackByNodeId">
+          <button
+            type="button"
+            class="mind-node"
+            [class.mind-node--expanded]="node.expanded"
+            [class.mind-node--leaf]="!node.hasChildren"
+            (click)="onNodeClick(node)"
+            [attr.aria-expanded]="node.hasChildren ? node.expanded : null"
+            [attr.title]="node.hasChildren ? 'Clic para ver subniveles' : 'Clic para ver empleados'">
+            <span class="mind-node__name">{{ node.name }}</span>
+            <span class="mind-node__meta" *ngIf="node.hasChildren">
+              {{ node.expanded ? '−' : '+' }} subniveles
+            </span>
+            <span class="mind-node__meta" *ngIf="!node.hasChildren">Ver empleados</span>
+          </button>
+          <button
+            type="button"
+            class="mind-node__action"
+            (click)="viewEmployees(node, $event)"
+            title="Ver empleados de esta subdependencia">
+            Ver empleados
+          </button>
         </div>
-      </article>
+      </div>
+    </div>
+
+    <!-- Subsequent levels -->
+    <ng-container *ngFor="let level of activeLevels; let i = index">
+      <div class="mind-connector" aria-hidden="true">
+        <span class="mind-connector__line"></span>
+      </div>
+      <div class="mind-level">
+        <div class="mind-level__label">Subnivel {{ i + 2 }}</div>
+        <div class="mind-nodes">
+          <div class="mind-node-wrap" *ngFor="let node of level; trackBy: trackByNodeId">
+            <button
+              type="button"
+              class="mind-node"
+              [class.mind-node--expanded]="node.expanded"
+              [class.mind-node--leaf]="!node.hasChildren"
+              (click)="onNodeClick(node)"
+              [attr.aria-expanded]="node.hasChildren ? node.expanded : null"
+              [attr.title]="node.hasChildren ? 'Clic para ver subniveles' : 'Clic para ver empleados'">
+              <span class="mind-node__name">{{ node.name }}</span>
+              <span class="mind-node__meta" *ngIf="node.hasChildren">
+                {{ node.expanded ? '−' : '+' }} subniveles
+              </span>
+              <span class="mind-node__meta" *ngIf="!node.hasChildren">Ver empleados</span>
+            </button>
+            <button
+              type="button"
+              class="mind-node__action"
+              (click)="viewEmployees(node, $event)"
+              title="Ver empleados de esta subdependencia">
+              Ver empleados
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Fallback: allow picking a parent when none was passed via query param -->
+  <section class="parent-picker" *ngIf="!loadingDependencies && !dependencyLoadError && !selectedParentId && !selectedRootDependency && parentDependencies.length > 0">
+    <p class="subtitle">Selecciona una dependencia principal para ver su mapa.</p>
+    <div class="parent-grid">
+      <button
+        type="button"
+        class="parent-card"
+        *ngFor="let parent of parentDependencies"
+        (click)="selectParent(parent)">
+        <h3>{{ parent.name }}</h3>
+        <span>Ver mapa</span>
+      </button>
     </div>
   </section>
 </section>

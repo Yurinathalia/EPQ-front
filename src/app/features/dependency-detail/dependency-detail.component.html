@@ -1,32 +1,53 @@
-<div class="page-container">
-  <section class="detail-header card">
-    <h1>{{ dependency.name }}</h1>
-    <p>{{ dependency.description }}</p>
-    <div class="detail-info">
-      <div>
-        <strong>Responsable</strong>
-        <span>{{ dependency.responsible }}</span>
-      </div>
-      <div>
-        <strong>Empleados</strong>
-        <span>{{ dependency.employeeCount }}</span>
-      </div>
-    </div>
-  </section>
+﻿<div class="page-container">
+  <button type="button" class="back-btn" (click)="goBack()">&larr; Volver a dependencias</button>
 
-  <section class="card">
-    <h2>Empleados</h2>
-    <table>
-      <thead>
-        <tr><th>Documento</th><th>Nombre completo</th><th>Cargo</th></tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let employee of employees">
-          <td>{{ employee.document }}</td>
-          <td>{{ employee.fullName }}</td>
-          <td>{{ employee.position }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
+  <p *ngIf="loading" role="status">Cargando dependencia...</p>
+  <p *ngIf="error" class="employee-error" role="alert">{{ error }}</p>
+
+  <ng-container *ngIf="!loading && !error && dependency">
+    <section class="detail-header card">
+      <p class="eyebrow" *ngIf="parentName">{{ parentName }}</p>
+      <h1>{{ dependency.name }}</h1>
+      <p *ngIf="dependency.description">{{ dependency.description }}</p>
+      <div class="detail-info">
+        <div>
+          <strong>Empleados</strong>
+          <span>{{ employees.length }}</span>
+        </div>
+        <div>
+          <strong>Estado</strong>
+          <span>{{ dependency.active === false ? 'Inactiva' : 'Activa' }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Empleados en esta subdependencia</h2>
+
+      <p *ngIf="employees.length === 0" class="no-employees">
+        No hay empleados registrados en esta subdependencia.
+      </p>
+
+      <table *ngIf="employees.length > 0" class="employees-table">
+        <thead>
+          <tr>
+            <th>Documento</th>
+            <th>Nombre completo</th>
+            <th>Cargo</th>
+            <th>Correo</th>
+            <th>Teléfono</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let employee of employees">
+            <td>{{ employee.documentNumber || '—' }}</td>
+            <td>{{ getEmployeeName(employee) || 'Nombre no registrado' }}</td>
+            <td>{{ employee.jobTitle || 'Cargo no registrado' }}</td>
+            <td>{{ employee.institutionalEmail || employee.personalEmail || '—' }}</td>
+            <td>{{ employee.phone || '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </ng-container>
 </div>

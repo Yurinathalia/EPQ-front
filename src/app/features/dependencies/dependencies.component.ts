@@ -1,11 +1,21 @@
-import { Component, Inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+﻿import { Component, Inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { Dependency } from '../../core/models/dependency.model';
 import { DependencyParent } from '../../core/models/dependency-parent.model';
 import { DependencyService } from '../../core/services/dependency.service';
-import { Employee } from '../../core/models/employee.model';
-import { EmployeeService } from '../../core/services/employee.service';
-import { forkJoin } from 'rxjs';
+
+interface MindNode {
+  id: number;
+  name: string;
+  dependency: Dependency;
+  hasChildren: boolean;
+  expanded: boolean;
+  children: MindNode[];
+  loadingChildren: boolean;
+  x: number;
+  y: number;
+}
 
 @Component({
   selector: 'app-dependencies',
@@ -16,27 +26,34 @@ import { forkJoin } from 'rxjs';
 export class DependenciesComponent {
   selectedParent = '';
   selectedParentId: number | null = null;
-  selectedDependencies: Dependency[] = [];
-  selectedChildDependencies: Dependency[] = [];
-  selectedParentEmployeeDependency: Dependency | null = null;
+  /** The dependency record used as the map root (may be a root or any dependency). */
+  selectedRootDependency: Dependency | null = null;
   parentDependencies: DependencyParent[] = [];
-  selectedDependencyId: number | null = null;
-  dependencyEmployees: Employee[] = [];
   loadingDependencies = true;
-  loadingEmployees = false;
   dependencyLoadError = '';
-  employeeLoadError = '';
 
+  rootNodes: MindNode[] = [];
+  activeLevels: MindNode[][] = [];
+
+  private allDependencies: Dependency[] = [];
   private databaseDependencies: Dependency[] = [];
+  private childrenByParent = new Map<number, Dependency[]>();
+  private readonly nodeWidth = 220;
+  private readonly horizontalGap = 40;
 
   constructor(
     private readonly route: ActivatedRoute,
-    @Inject(DependencyService) private readonly dependencyService: DependencyService,
-    private readonly employeeService: EmployeeService
+    private readonly router: Router,
+    @Inject(DependencyService) private readonly dependencyService: DependencyService
   ) {
     this.route.queryParamMap.subscribe(params => {
       const parent = params.get('parent');
-      if (parent) this.selectParent(parent);
+      const focusId = params.get('focusId');
+      if (focusId) {
+        this.selectById(Number(focusId), parent || '');
+      } else if (parent) {
+        this.selectParent(parent);
+      }
     });
 
     this.loadDependencies();
@@ -51,11 +68,19 @@ export class DependenciesComponent {
       parents: this.dependencyService.getParents()
     }).subscribe({
       next: ({ dependencies, parents }) => {
-        this.databaseDependencies = dependencies;
-        this.parentDependencies = parents;
+        this.allDependencies = dependencies || [];
+        this.databaseDependencies = this.allDependencies.filter(d => d.active !== false);
+        this.parentDependencies = parents || [];
+        this.childrenByParent = this.groupChildren(this.databaseDependencies);
         this.loadingDependencies = false;
 
-        if (this.selectedParent) this.selectParent(this.selectedParent);
+        const focusId = this.route.snapshot.queryParamMap.get('focusId');
+        const parent = this.route.snapshot.queryParamMap.get('parent');
+        if (focusId) {
+          this.selectById(Number(focusId), parent || this.selectedParent);
+        } else if (this.selectedParent || parent) {
+          this.selectParent(parent || this.selectedParent);
+        }
       },
       error: error => {
         console.error('No se pudieron cargar las dependencias.', error);
@@ -68,77 +93,199 @@ export class DependenciesComponent {
   selectParent(parent: string | DependencyParent): void {
     this.selectedParent = typeof parent === 'string' ? parent : parent.name;
     this.selectedParentId = null;
-    this.selectedDependencies = [];
-    this.selectedChildDependencies = [];
-    this.selectedParentEmployeeDependency = null;
-    this.selectedDependencyId = null;
-    this.dependencyEmployees = [];
-    this.employeeLoadError = '';
+    this.selectedRootDependency = null;
+    this.rootNodes = [];
+    this.activeLevels = [];
+    this.dependencyLoadError = '';
 
-    if (this.loadingDependencies || this.databaseDependencies.length === 0) return;
+    if (this.loadingDependencies || this.allDependencies.length === 0) return;
 
     const normalizedParent = this.normalizeName(this.selectedParent);
+
+    // 1) Try to resolve as a root (from /roots).
     const parentRecord = this.parentDependencies.find((item: DependencyParent) =>
       this.normalizeName(item.name) === normalizedParent
     );
 
-    if (!parentRecord) {
-      this.dependencyLoadError = `No se encontró “${this.selectedParent}” en la tabla de dependencias.`;
+    // 2) Resolve the actual dependency record for this name.
+    // Prefer a root-level dependency record (parentId null) with same name; else any exact name match.
+    // Search in all (including inactive) so we can still resolve navigation targets.
+    const anyDep = this.allDependencies.find((item: Dependency) =>
+      item.parentId == null && this.normalizeName(item.name) === normalizedParent
+    ) || this.allDependencies.find((item: Dependency) =>
+      this.normalizeName(item.name) === normalizedParent
+    ) || null;
+
+    if (!parentRecord && !anyDep) {
+      this.dependencyLoadError = `No se encontró "${this.selectedParent}" en la tabla de dependencias.`;
       return;
     }
 
-    this.dependencyLoadError = '';
-    this.selectedParentId = parentRecord.id;
-    this.selectedParentEmployeeDependency = this.databaseDependencies.find((item: Dependency) =>
-      item.parentId == null && this.normalizeName(item.name) === normalizedParent
-    ) || null;
-    this.selectedChildDependencies = this.databaseDependencies.filter((item: Dependency) =>
-      item.parentId === parentRecord.id && item.active !== false
-    );
-    this.selectedDependencies = [
-      ...(this.selectedParentEmployeeDependency ? [this.selectedParentEmployeeDependency] : []),
-      ...this.selectedChildDependencies
-    ];
+    // Determine the id whose children we should show.
+    const rootId = parentRecord?.id ?? anyDep?.id ?? null;
+    this.selectedParentId = rootId;
+    this.selectedRootDependency = anyDep || (parentRecord ? { id: parentRecord.id, name: parentRecord.name, active: parentRecord.active } : null);
+
+    const children = (rootId != null ? (this.childrenByParent.get(rootId) || []) : []).slice()
+      .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+    // Build nodes from direct children.
+    const nodes: Dependency[] = [];
+    for (const child of children) {
+      if (!nodes.some(n => n.id === child.id)) nodes.push(child);
+    }
+
+    // Fallback: leaf dependency (no subdependencies). Don't duplicate the root as a node;
+    // the root pill already exposes "Ver empleados" for the selected dependency.
+    // (nodes stays empty -> UI shows the "no subdependencies" message + root action)
+
+    this.rootNodes = nodes.map(dep => this.toNode(dep));
+    this.layoutLevel(this.rootNodes);
+    this.rebuildLevels();
   }
 
-  toggleEmployees(dependency: Dependency): void {
-    if (this.selectedDependencyId === dependency.id) {
-      this.selectedDependencyId = null;
-      this.dependencyEmployees = [];
-      this.employeeLoadError = '';
+  private selectById(id: number, fallbackName: string): void {
+    if (this.loadingDependencies || this.allDependencies.length === 0) {
+      // will be retried after load
+      if (fallbackName) this.selectedParent = fallbackName;
+      return;
+    }
+    const dep = this.allDependencies.find(d => d.id === id);
+    if (dep) {
+      this.selectParent(dep.name);
+      return;
+    }
+    if (fallbackName) {
+      this.selectParent(fallbackName);
+      return;
+    }
+    this.dependencyLoadError = 'No se encontró la dependencia solicitada.';
+  }
+
+  onNodeClick(node: MindNode): void {
+    // Toggle expansion: clicking an expanded node collapses its branch.
+    if (node.expanded) {
+      node.expanded = false;
+      node.children = [];
+      this.rebuildLevels();
       return;
     }
 
-    this.selectedDependencyId = dependency.id;
-    this.dependencyEmployees = [];
-    this.employeeLoadError = '';
-    this.loadingEmployees = true;
+    const children = (this.childrenByParent.get(node.id) || []).slice()
+      .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
-    this.employeeService.getByDependency(dependency.id).subscribe({
-      next: employees => {
-        this.dependencyEmployees = employees;
-        this.loadingEmployees = false;
-      },
-      error: error => {
-        console.error('No se pudieron cargar los empleados de la dependencia.', error);
-        this.loadingEmployees = false;
-        this.employeeLoadError = 'No se pudieron cargar los empleados. Inténtalo de nuevo.';
-      }
+    if (children.length === 0) {
+      // Leaf node: navigate to the employee list for this subdependency.
+      this.openDependency(node);
+      return;
+    }
+
+    // Collapse siblings at the same level so the map stays readable.
+    this.collapseSiblingsOf(node);
+
+    node.children = children.map(dep => this.toNode(dep));
+    node.expanded = true;
+    this.layoutLevel(node.children);
+    this.rebuildLevels();
+  }
+
+  openDependency(node: MindNode): void {
+    this.router.navigate(['/dependency-detail', node.id], {
+      queryParams: { from: this.selectedParent || this.selectedRootDependency?.name || '', fromId: this.selectedRootDependency?.id ?? '' }
     });
   }
 
-  getEmployeeName(employee: Employee): string {
-    return employee.fullName ||
-      [
-        employee.firstName,
-        employee.middleName,
-        employee.lastName,
-        employee.secondLastName
-      ].filter(Boolean).join(' ');
+  viewEmployees(node: MindNode, event: MouseEvent): void {
+    event.stopPropagation();
+    this.openDependency(node);
+  }
+
+  openRootEmployees(): void {
+    const dep = this.selectedRootDependency;
+    if (!dep) return;
+    this.router.navigate(['/dependency-detail', dep.id], {
+      queryParams: { from: this.selectedParent || dep.name, fromId: dep.id }
+    });
+  }
+
+  isRoot(node: MindNode): boolean {
+    return this.rootNodes.some(n => n.id === node.id);
+  }
+
+  trackByNodeId(_: number, node: MindNode): number {
+    return node.id;
+  }
+
+  private toNode(dep: Dependency): MindNode {
+    const children = this.childrenByParent.get(dep.id) || [];
+    return {
+      id: dep.id,
+      name: dep.name,
+      dependency: dep,
+      hasChildren: children.length > 0,
+      expanded: false,
+      children: [],
+      loadingChildren: false,
+      x: 0,
+      y: 0
+    };
+  }
+
+  private layoutLevel(nodes: MindNode[]): void {
+    const totalWidth = nodes.length * this.nodeWidth + Math.max(0, nodes.length - 1) * this.horizontalGap;
+    const startX = Math.max(20, (900 - totalWidth) / 2);
+    nodes.forEach((node, index) => {
+      node.x = startX + index * (this.nodeWidth + this.horizontalGap);
+      node.y = 0;
+    });
+  }
+
+  private rebuildLevels(): void {
+    const levels: MindNode[][] = [];
+    let current = this.rootNodes;
+    // Walk down the single expanded path per level (siblings collapsed on expand).
+    while (current && current.length > 0) {
+      const expanded = current.find(n => n.expanded && n.children.length > 0);
+      if (!expanded) break;
+      this.layoutLevel(expanded.children);
+      levels.push(expanded.children);
+      current = expanded.children;
+    }
+    this.activeLevels = levels;
+  }
+
+  private collapseSiblingsOf(node: MindNode): void {
+    const level = this.findLevelContaining(node);
+    if (!level) return;
+    for (const n of level) {
+      if (n.id !== node.id) {
+        n.expanded = false;
+        n.children = [];
+      }
+    }
+  }
+
+  private findLevelContaining(node: MindNode): MindNode[] | null {
+    if (this.rootNodes.some(n => n.id === node.id)) return this.rootNodes;
+    for (const level of this.activeLevels) {
+      if (level.some(n => n.id === node.id)) return level;
+    }
+    return null;
+  }
+
+  private groupChildren(dependencies: Dependency[]): Map<number, Dependency[]> {
+    const map = new Map<number, Dependency[]>();
+    for (const dep of dependencies) {
+      if (dep.parentId == null) continue;
+      const list = map.get(dep.parentId) || [];
+      list.push(dep);
+      map.set(dep.parentId, list);
+    }
+    return map;
   }
 
   private normalizeName(name: string): string {
-    return name
+    return (name || '')
       .trim()
       .toLocaleLowerCase()
       .normalize('NFD')
@@ -147,3 +294,7 @@ export class DependenciesComponent {
       .replace(/[^a-z0-9]/g, '');
   }
 }
+
+
+
+

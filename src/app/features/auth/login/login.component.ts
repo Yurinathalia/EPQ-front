@@ -147,12 +147,27 @@ export class LoginComponent {
       'Debe ingresar un correo electrónico';
 
     return;
-
   }
 
-  this.successMessage =
-    'Código enviado al correo correctamente';
+  this.errorMessage = '';
+  this.successMessage = '';
 
+  this.authService
+      .sendVerificationCode(this.email)
+      .subscribe({
+        next: () => {
+
+          this.successMessage =
+            'Código enviado correctamente al correo';
+
+        },
+        error: () => {
+
+          this.errorMessage =
+            'No fue posible enviar el código';
+
+        }
+      });
 }
 
 }

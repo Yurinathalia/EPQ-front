@@ -13,7 +13,7 @@ export class AuthService {
   private readonly authUrl = 'http://localhost:8080/api/v1/auth';
   private readonly tokenKey = 'epq_access_token';
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) { }
 
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.authUrl}/login`, request).pipe(
@@ -46,4 +46,15 @@ export class AuthService {
       localStorage.setItem(this.tokenKey, token);
     }
   }
+
+  sendVerificationCode(email: string) {
+    return this.http.post(
+      `${this.authUrl}/enviar-codigo`,
+      null,
+      {
+        params: { email }
+      }
+    );
+  }
+
 }
