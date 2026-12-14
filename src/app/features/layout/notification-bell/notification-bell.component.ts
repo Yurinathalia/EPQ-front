@@ -13,6 +13,7 @@ import {
   NotificationService
 } from '../../../core/services/notification.service';
 import { NotificationSocketService } from '../../../core/services/notification-socket.service';
+import { UiStateService } from '../../../core/services/ui-state.service';
 
 @Component({
   selector: 'app-notification-bell',
@@ -47,7 +48,8 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     REJECTED: { etiqueta: 'Rechazada', tono: 'is-cancelled' }
   };
 
-  private readonly descartando = new Set<string>();
+  /** Ids con una eliminacion en curso (deshabilita su boton). */
+  readonly descartando = new Set<string>();
   private readonly sub = new Subscription();
   private temporizador?: ReturnType<typeof setInterval>;
   private pendiente = false;
@@ -63,6 +65,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   constructor(
     private readonly service: NotificationService,
     private readonly socket: NotificationSocketService,
+    private readonly uiState: UiStateService,
     private readonly elemento: ElementRef<HTMLElement>
   ) {}
 
@@ -92,6 +95,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     }
     this.sub.unsubscribe();
     this.socket.desconectar();
+    this.uiState.setPanelNotificacionesAbierto(false);
   }
 
   /** Notificaciones sin leer segun el backend (persistido por usuario). */
@@ -100,16 +104,29 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   }
 
   toggle(): void {
-    this.abierto = !this.abierto;
+    this.setAbierto(!this.abierto);
     if (this.abierto) {
       this.cargar();
     }
   }
 
+  private setAbierto(abierto: boolean): void {
+    this.abierto = abierto;
+    this.uiState.setPanelNotificacionesAbierto(abierto);
+  }
+
   @HostListener('document:click', ['$event'])
   cerrarSiFuera(event: MouseEvent): void {
     if (!this.elemento.nativeElement.contains(event.target as Node)) {
-      this.abierto = false;
+      this.setAbierto(false);
+    }
+  }
+
+  /** Escape cierra el panel (patron habitual de popovers). */
+  @HostListener('document:keydown.escape')
+  cerrarConEscape(): void {
+    if (this.abierto) {
+      this.setAbierto(false);
     }
   }
 
@@ -141,7 +158,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
 
   /** Al abrir una notificacion se marca como leida en el backend. */
   abrir(notificacion: AppNotification): void {
-    this.abierto = false;
+    this.setAbierto(false);
     if (notificacion.read) {
       return;
     }
@@ -272,6 +289,55 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   /** Clase visual del badge segun el estado. */
   estadoClase(notificacion: AppNotification): string {
     return this.estadoDe(notificacion)?.tono ?? '';
+  }
+
+  /**
+   * Fecha legible y accionable: "Hoy", "Mañana", "En 5 días" o "15 dic".
+   * La hora solo se muestra cuando es distinta de medianoche (las fechas de
+   * cumpleaños vienen a las 00:00 y no aportan informacion).
+   */
+  fechaNotificacion(notificacion: AppNotification): string {
+    if (!notificacion.date) {
+      return '';
+    }
+
+    const fecha = new Date(notificacion.date);
+    if (isNaN(fecha.getTime())) {
+      return '';
+    }
+
+    const inicioHoy = new Date();
+    inicioHoy.setHours(0, 0, 0, 0);
+    const inicioFecha = new Date(fecha);
+    inicioFecha.setHours(0, 0, 0, 0);
+
+    const dias = Math.round((inicioFecha.getTime() - inicioHoy.getTime()) / 86_400_000);
+
+    let etiqueta: string;
+    if (dias === 0) {
+      etiqueta = 'Hoy';
+    } else if (dias === 1) {
+      etiqueta = 'Mañana';
+    } else if (dias === -1) {
+      etiqueta = 'Ayer';
+    } else if (dias > 1 && dias <= 7) {
+      etiqueta = `En ${dias} días`;
+    } else {
+      etiqueta = fecha
+        .toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })
+        .replace(/\s+de\s+/, ' ');
+    }
+
+    if (fecha.getHours() === 0 && fecha.getMinutes() === 0) {
+      return etiqueta;
+    }
+
+    const hora = fecha.toLocaleTimeString('es-CO', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    return `${etiqueta} · ${hora}`;
   }
 
   private estadoDe(notificacion: AppNotification) {

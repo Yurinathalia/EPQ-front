@@ -25,17 +25,14 @@
 
     <header class="pop-head">
 
-      <span class="head-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-        </svg>
-      </span>
-
       <div class="head-copy">
         <h3>Notificaciones</h3>
-        <p>{{ noLeidas > 0 ? noLeidas + ' sin leer' : 'Todo al día' }}</p>
+        <p>
+          <span>{{ noLeidas > 0 ? noLeidas + ' sin leer' : 'Todo al día' }}</span>
+          <span class="live" *ngIf="enVivo" title="Se actualiza en tiempo real">
+            <span class="live-dot" aria-hidden="true"></span>En vivo
+          </span>
+        </p>
       </div>
 
       <button type="button" class="read-all" (click)="marcarLeidas()"
@@ -64,6 +61,7 @@
            [class.unread]="!n.read"
            [routerLink]="n.href"
            [attr.aria-label]="(!n.read ? 'Sin leer: ' : '') + n.title"
+           [attr.title]="n.title"
            (click)="abrir(n)">
 
           <span class="notif-icon" [ngClass]="n.kind" aria-hidden="true">
@@ -85,13 +83,13 @@
               </svg>
 
               <svg *ngSwitchCase="'BIRTHDAY'" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
+                   stroke="currentColor" stroke-width="1.7"
                    stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>
-                <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/>
-                <path d="M2 21h20"/>
-                <path d="M7 8v3M12 8v3M17 8v3"/>
-                <path d="M7 4h.01M12 4h.01M17 4h.01"/>
+                <path d="M12 6.4c.6.68 1 1.17 1 1.8a1 1 0 0 1-2 0c0-.63.4-1.12 1-1.8Z"/>
+                <path d="M12 9.2v2.9"/>
+                <path d="M5 20v-5.4A2.6 2.6 0 0 1 7.6 12h8.8A2.6 2.6 0 0 1 19 14.6V20"/>
+                <path d="M5 16.6l1.4 1 1.4-1 1.4 1 1.4-1 1.4 1 1.4-1 1.4 1 1.4-1 1.4 1 1.4-1"/>
+                <path d="M3.5 20h17"/>
               </svg>
 
               <svg *ngSwitchDefault viewBox="0 0 24 24" fill="none"
@@ -108,23 +106,18 @@
             <span class="notif-status"
                   *ngIf="estadoEtiqueta(n) as estado"
                   [ngClass]="estadoClase(n)">{{ estado }}</span>
-            <small *ngIf="n.detail">{{ n.detail }}</small>
-            <time>{{ n.date | date:'dd MMM · HH:mm' }}</time>
+            <span class="notif-meta">
+              <small *ngIf="n.detail">{{ n.detail }}</small>
+              <time [attr.datetime]="n.date">{{ fechaNotificacion(n) }}</time>
+            </span>
           </span>
-
-          <span class="unread-dot" *ngIf="!n.read" aria-hidden="true"></span>
-
-          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-               aria-hidden="true">
-            <path d="M9 18l6-6-6-6"/>
-          </svg>
 
         </a>
 
         <button type="button"
                 class="notif-delete"
                 (click)="descartar(n, $event)"
+                [disabled]="descartando.has(n.id)"
                 [attr.aria-label]="'Eliminar notificación: ' + n.title"
                 title="Eliminar notificación">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"

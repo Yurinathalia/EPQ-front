@@ -13,52 +13,44 @@
 .bell-trigger {
   position: relative;
 
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
 
   display: grid;
   place-items: center;
 
   border: 1px solid #e2e8f0;
-  border-radius: 15px;
+  border-radius: 12px;
 
-  background: linear-gradient(180deg, #ffffff, #fcfdff);
+  background: #ffffff;
   color: #475569;
 
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, .04);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
 
   transition-property: transform, background-color, border-color, box-shadow, color;
   transition-duration: 180ms;
   transition-timing-function: ease-out;
 
   .bell-svg {
-    width: 22px;
-    height: 22px;
-    transition-property: transform;
-    transition-duration: 220ms;
-    transition-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    width: 21px;
+    height: 21px;
   }
 
   &:hover {
-    color: #4f46e5;
-    border-color: #c7d2fe;
-    background: #f8faff;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(79, 70, 229, .14);
-
-    .bell-svg { transform: rotate(-12deg) scale(1.06); }
+    color: #334155;
+    border-color: #cbd5e1;
+    background: #f8fafc;
   }
 
   &:active {
-    transform: scale(.96);
+    background: #f1f5f9;
   }
 
   &.activo {
     color: #4f46e5;
     border-color: #c7d2fe;
     background: #eef2ff;
-    box-shadow: inset 0 2px 4px rgba(79, 70, 229, .08);
   }
 
   &:focus-visible {
@@ -72,8 +64,8 @@
   top: -6px;
   right: -6px;
 
-  min-width: 21px;
-  height: 21px;
+  min-width: 19px;
+  height: 19px;
   padding: 0 5px;
 
   display: grid;
@@ -82,21 +74,19 @@
   border-radius: 999px;
   border: 2px solid #ffffff;
 
-  background: linear-gradient(135deg, #fb7185, #f43f5e);
+  background: #4f46e5;
   color: #ffffff;
 
-  font-size: .68rem;
-  font-weight: 800;
+  font-size: .64rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 
-  box-shadow: 0 3px 8px rgba(244, 63, 94, .35);
-
-  animation: badge-in 260ms cubic-bezier(.34, 1.56, .64, 1);
+  animation: badge-in 140ms ease-out;
 }
 
 @keyframes badge-in {
-  from { opacity: 0; transform: scale(.4); }
+  from { opacity: 0; transform: scale(.85); }
   to   { opacity: 1; transform: scale(1); }
 }
 
@@ -106,33 +96,33 @@
 
 .popover {
   position: absolute;
-  top: calc(100% + 14px);
+  top: calc(100% + 10px);
   right: 0;
 
-  width: 388px;
-  max-height: min(70vh, 560px);
+  width: 344px;
+  max-height: min(62vh, 440px);
 
   display: flex;
   flex-direction: column;
 
   background: #ffffff;
-  border: 1px solid #eef2f7;
-  border-radius: 22px;
+  border: 1px solid #e5e9f0;
+  border-radius: 14px;
 
   box-shadow:
-    0 28px 60px -18px rgba(15, 23, 42, .28),
-    0 10px 24px -12px rgba(15, 23, 42, .16);
+    0 16px 36px -14px rgba(15, 23, 42, .22),
+    0 3px 10px -5px rgba(15, 23, 42, .07);
 
   overflow: hidden;
   z-index: 200;
 
   transform-origin: top right;
-  animation: pop-in 200ms cubic-bezier(.22, 1, .36, 1);
+  animation: pop-in 170ms ease-out;
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(-8px) scale(.97); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ---------- cabecera ---------- */
@@ -140,28 +130,12 @@
 .pop-head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 
-  padding: 18px 20px;
+  padding: 11px 13px;
 
-  background: linear-gradient(120deg, #f8fafc 0%, #eef2ff 100%);
-  border-bottom: 1px solid #e8edf5;
-}
-
-.head-icon {
-  flex: 0 0 40px;
-  height: 40px;
-
-  display: grid;
-  place-items: center;
-
-  border-radius: 13px;
-  background: linear-gradient(135deg, #6366f1, #4338ca);
-  color: #ffffff;
-
-  box-shadow: 0 6px 14px rgba(79, 70, 229, .28);
-
-  svg { width: 20px; height: 20px; }
+  background: #ffffff;
+  border-bottom: 1px solid #eef2f7;
 }
 
 .head-copy {
@@ -170,17 +144,39 @@
 
   h3 {
     margin: 0;
-    font-size: 1.02rem;
-    font-weight: 750;
-    letter-spacing: -.01em;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: -.005em;
     color: #0f172a;
   }
 
   p {
     margin: 2px 0 0;
-    font-size: .76rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .71rem;
     font-weight: 500;
     color: #64748b;
+  }
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  color: #64748b;
+
+  font-size: .68rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
   }
 }
 
@@ -189,15 +185,16 @@
   align-items: center;
   gap: 5px;
 
-  padding: 7px 11px;
+  min-height: 26px;
+  padding: 4px 7px;
 
-  border: 1px solid #dbe3ef;
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: 8px;
 
-  background: rgba(255, 255, 255, .85);
+  background: transparent;
   color: #4f46e5;
 
-  font-size: .74rem;
+  font-size: .71rem;
   font-weight: 650;
   white-space: nowrap;
 
@@ -207,12 +204,10 @@
   transition-duration: 160ms;
   transition-timing-function: ease-out;
 
-  svg { width: 14px; height: 14px; }
+  svg { width: 13px; height: 13px; }
 
   &:hover:not(:disabled) {
-    background: #ffffff;
-    border-color: #a5b4fc;
-    transform: translateY(-1px);
+    background: #f5f6ff;
   }
 
   &:disabled {
@@ -233,22 +228,15 @@
   min-height: 0;
   overflow-y: auto;
 
-  padding: 10px;
+  padding: 6px;
 }
 
 .notif-row {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  border-radius: 15px;
+  position: relative;
+  border-radius: 10px;
 
-  &:hover {
-    background: #f8fafc;
-  }
-
-  &:hover .notif-delete,
-  &:focus-within .notif-delete {
-    opacity: 1;
+  + .notif-row {
+    margin-top: 1px;
   }
 }
 
@@ -258,10 +246,10 @@
 
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
 
-  padding: 12px;
-  border-radius: 15px;
+  padding: 9px 36px 9px 8px;
+  border-radius: 10px;
 
   color: inherit;
   text-decoration: none;
@@ -275,9 +263,21 @@
   }
 
   &.unread {
-    background: #f5f7ff;
+    background: #f7f9ff;
 
-    strong { font-weight: 750; }
+    // Barra de acento a la izquierda: indica "sin leer" sin ocupar una columna.
+    &::before {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      border-radius: 2px;
+      background: #6366f1;
+    }
+
+    strong { font-weight: 650; }
   }
 
   &:focus-visible {
@@ -286,34 +286,22 @@
   }
 
   .notif-icon {
-    flex: 0 0 42px;
-    height: 42px;
+    flex: 0 0 34px;
+    height: 34px;
 
     display: grid;
     place-items: center;
 
-    border-radius: 13px;
-    color: #ffffff;
+    border-radius: 9px;
 
     svg {
-      width: 21px;
-      height: 21px;
+      width: 17px;
+      height: 17px;
     }
 
-    &.ACTIVITY {
-      background: linear-gradient(145deg, #818cf8, #4f46e5);
-      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, .45);
-    }
-
-    &.ABSENCE {
-      background: linear-gradient(145deg, #fbbf24, #ea580c);
-      box-shadow: 0 6px 14px -4px rgba(234, 88, 12, .42);
-    }
-
-    &.BIRTHDAY {
-      background: linear-gradient(145deg, #f472b6, #db2777);
-      box-shadow: 0 6px 14px -4px rgba(219, 39, 119, .42);
-    }
+    &.ACTIVITY { background: #eef2ff; color: #4f46e5; }
+    &.ABSENCE  { background: #fff7ed; color: #c2410c; }
+    &.BIRTHDAY { background: #fdf2f8; color: #be185d; }
   }
 
   .notif-copy {
@@ -321,9 +309,13 @@
     min-width: 0;
 
     strong {
-      display: block;
-      font-size: 1.0rem;
-      font-weight: 650;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+
+      font-size: .86rem;
+      font-weight: 600;
       line-height: 1.3;
       color: #0f172a;
       text-wrap: pretty;
@@ -331,11 +323,11 @@
 
     .notif-status {
       display: inline-block;
-      margin-top: 4px;
-      padding: 2px 9px;
+      margin-top: 3px;
+      padding: 1px 7px;
       border-radius: 999px;
 
-      font-size: .7rem;
+      font-size: .66rem;
       font-weight: 700;
       line-height: 1.6;
       letter-spacing: .01em;
@@ -352,88 +344,80 @@
       &.is-draft     { background: #f1f5f9; color: #475569; }
     }
 
+    .notif-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      min-width: 0;
+      margin-top: 3px;
+    }
+
     small {
-      display: block;
-      margin-top: 2px;
-      font-size: .87rem;
+      flex: 1 1 auto;
+      min-width: 0;
+
+      font-size: .77rem;
       line-height: 1.35;
       color: #64748b;
-      overflow-wrap: anywhere;
-      text-wrap: pretty;
+
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     time {
-      display: block;
-      margin-top: 5px;
-      font-size: .80rem;
+      flex: 0 0 auto;
+
+      font-size: .7rem;
       font-weight: 500;
       color: #94a3b8;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-  }
 
-  .chevron {
-    flex: 0 0 16px;
-    width: 16px;
-    height: 16px;
-    color: #cbd5e1;
-
-    transition-property: color, transform;
-    transition-duration: 160ms;
-    transition-timing-function: ease-out;
-  }
-
-  &:hover .chevron {
-    color: #6366f1;
-    transform: translateX(2px);
-  }
-
-  .unread-dot {
-    flex: 0 0 7px;
-    width: 7px;
-    height: 7px;
-
-    border-radius: 50%;
-    background: #4f46e5;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, .16);
+    small + time::before {
+      content: '·';
+      margin-right: 4px;
+      color: #cbd5e1;
+    }
   }
 }
 
 /* ---------- borrar una notificacion ---------- */
 
 .notif-delete {
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+
+  width: 32px;
+  height: 32px;
 
   display: grid;
   place-items: center;
 
-  margin-right: 6px;
-
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 8px;
 
   background: transparent;
   color: #94a3b8;
 
   cursor: pointer;
 
-  /* Visible siempre (tenue) para que se descubra sin tener que pasar el raton. */
-  opacity: .55;
+  /* Se descubre al pasar el raton por su fila (o con teclado), no antes. */
+  opacity: 0;
 
-  transition-property: opacity, background-color, border-color, color, transform;
-  transition-duration: 160ms;
+  transition-property: opacity, background-color, color;
+  transition-duration: 140ms;
   transition-timing-function: ease-out;
 
-  svg { width: 16px; height: 16px; }
+  svg { width: 14px; height: 14px; }
 
   &:hover {
     opacity: 1;
-    color: #dc2626;
+    color: #b91c1c;
     background: #fef2f2;
-    border-color: #fecaca;
-    transform: scale(1.05);
   }
 
   &:focus-visible {
@@ -441,6 +425,21 @@
     outline: 3px solid #a5b4fc;
     outline-offset: 1px;
   }
+
+  &:disabled {
+    opacity: .3;
+    cursor: default;
+  }
+}
+
+.notif-row:hover .notif-delete,
+.notif-row:focus-within .notif-delete {
+  opacity: 1;
+}
+
+/* En pantallas tactiles no hay hover: se deja visible pero tenue. */
+@media (hover: none) {
+  .notif-delete { opacity: .6; }
 }
 
 /* ---------- carga ---------- */
@@ -452,8 +451,8 @@
 
   span {
     display: block;
-    height: 62px;
-    border-radius: 15px;
+    height: 54px;
+    border-radius: 10px;
     background: linear-gradient(90deg, #f1f5f9 25%, #e8eef6 50%, #f1f5f9 75%);
     background-size: 200% 100%;
     animation: shimmer 1.3s linear infinite;
@@ -473,12 +472,12 @@
   align-items: center;
   text-align: center;
 
-  padding: 26px 24px 30px;
+  padding: 20px 20px 24px;
 
   .empty-art {
-    width: 92px;
-    height: 92px;
-    margin-bottom: 14px;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 12px;
   }
 
   strong {
@@ -507,7 +506,7 @@
   justify-content: center;
   gap: 4px;
 
-  padding: 9px 20px;
+  padding: 6px 16px;
 
   border-top: 1px solid #eef2f7;
   background: #fbfcfe;
@@ -528,15 +527,16 @@
   align-items: center;
   gap: 7px;
 
-  padding: 7px 13px;
+  min-height: 32px;
+  padding: 5px 11px;
 
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 8px;
 
   background: transparent;
   color: #b91c1c;
 
-  font-size: .84rem;
+  font-size: .78rem;
   font-weight: 650;
   white-space: nowrap;
 
@@ -546,12 +546,11 @@
   transition-duration: 160ms;
   transition-timing-function: ease-out;
 
-  svg { width: 15px; height: 15px; }
+  svg { width: 14px; height: 14px; }
 
   &:hover:not(:disabled) {
     background: #fef2f2;
     border-color: #fecaca;
-    transform: translateY(-1px);
   }
 
   &:disabled {
@@ -579,9 +578,9 @@
   }
 }
 
-/* En pantallas tactiles no hay hover: la X debe verse siempre. */
+/* En pantallas tactiles no hay hover: se deja visible pero tenue. */
 @media (hover: none) {
-  .notif-delete { opacity: 1; }
+  .notif-delete { opacity: .6; }
 }
 
 @media (prefers-reduced-motion: reduce) {

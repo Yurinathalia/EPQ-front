@@ -222,9 +222,15 @@
 }
 
 // ===================== VIDEO DE FONDO =====================
+:host {
+  display: contents;
+}
+
 .page-container {
-  --layout-padding: 35px; //ancho
-  --header-height: 95px; // alto de la barra superior "EPQ / Panel principal"
+  // Deben coincidir con el padding de `.page-body` en app.component.scss
+  --pad-top: 26px;
+  --pad-x: 30px;
+  --pad-bottom: 30px;
 
   position: relative;
   isolation: isolate;
@@ -232,11 +238,23 @@
   box-sizing: border-box;
 
   // Se estira hasta los bordes del área de contenido...
-  margin: calc(-1 * var(--layout-padding));
+  margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-bottom));
   // ...y devuelve el mismo espacio por dentro para no mover el contenido
-  padding: var(--layout-padding);
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
 
-  min-height: calc(100vh - var(--header-height));
+  // styles.scss fuerza width:100%; lo ampliamos para compensar el padding
+  // negativo y cubrir de borde a borde.
+  width: calc(100% + var(--pad-x) * 2);
+
+  // 100% = alto del contenido de .page-body; sumamos su padding para cubrir
+  // también los márgenes negativos (evita la franja blanca inferior).
+  min-height: calc(100% + var(--pad-top) + var(--pad-bottom));
+
+  @media (max-width: 768px) {
+    --pad-top: 20px;
+    --pad-x: 16px;
+    --pad-bottom: 20px;
+  }
 
   // Todo el contenido queda por encima del video
   > *:not(.video-bg) {
@@ -249,18 +267,18 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
-  container-type: size;
 
-  iframe {
+  .video-bg-image {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    // Cubre todo el contenedor manteniendo la proporción 16:9
-    width: max(100cqw, 110.78cqh);
-    height: max(100cqh, 56.25cqw);
-    transform: translate(-50%, -50%) scale(1.1);
-    border: 5px;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    // Llena el contenedor sin deformar la imagen (recorta lo que sobra)
+    object-fit: cover;
+    object-position: center;
     pointer-events: none;
   }
 }
