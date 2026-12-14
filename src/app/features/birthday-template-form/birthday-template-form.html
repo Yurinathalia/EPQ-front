@@ -40,6 +40,7 @@
         <label class="btn btn-primary" for="template-image">Seleccionar imagen</label>
         <span class="file-name" aria-live="polite">{{ selectedFileName }}</span>
       </div>
+      <small class="hint" *ngIf="!localImageWarning">Las fotos grandes se optimizan automáticamente (máx. ~300 KB) para que se vean bien en el correo.</small>
       <small class="hint" *ngIf="localImageWarning">{{ localImageWarning }}</small>
     </div>
 
@@ -87,8 +88,8 @@
 
     <div class="actions-row">
       <button class="btn btn-primary" type="button" routerLink="/birthday-templates">Cancelar</button>
-      <button class="btn btn-success" type="button" (click)="save()" [disabled]="saving">
-        {{ saving ? 'Guardando...' : 'Guardar plantilla' }}
+      <button class="btn btn-success" type="button" (click)="save()" [disabled]="saving || imageProcessing">
+        {{ saving ? 'Guardando...' : (imageProcessing ? 'Optimizando imagen...' : 'Guardar plantilla') }}
       </button>
     </div>
 

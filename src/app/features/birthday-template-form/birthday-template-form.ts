@@ -20,12 +20,17 @@ export class BirthdayTemplateFormComponent implements OnInit {
   previewImageError = false;
   selectedFileName = 'Ningún archivo seleccionado';
   localImageWarning = '';
+  imageProcessing = false;
   saving = false;
   error = '';
   success = '';
   isEdit = false;
   sampleName = 'María González';
   private pendingImageDataUrl: string | null = null;
+
+  // Limite del formulario: la imagen se optimiza para no superar este peso.
+  private static readonly MAX_STORED_KB = 300;
+  private static readonly MAX_SIDE = 1200;
 
   constructor(
     private birthdayService: BirthdayService,
@@ -63,23 +68,117 @@ export class BirthdayTemplateFormComponent implements OnInit {
     }
     this.localImageWarning = '';
     this.selectedFileName = file.name;
+    this.previewImageError = false;
+    this.imageProcessing = true;
+
     const reader = new FileReader();
     reader.onload = () => {
       const result = typeof reader.result === 'string' ? reader.result : null;
-      if (!result) return;
-      this.previewImage = result;
-        this.previewImageError = false;
-      const sizeKb = Math.round((result.length * 3) / 4 / 1024);
-      if (sizeKb <= 350) {
-        this.pendingImageDataUrl = result;
-        this.localImageWarning = `Imagen local cargada (${sizeKb} KB). Se guardará en la plantilla.`;
-      } else {
-        this.pendingImageDataUrl = null;
-        this.localImageWarning = `La imagen pesa aprox. ${sizeKb} KB y es muy grande para guardarla. Se muestra en la vista previa, pero para guardarla usa una URL de imagen optimizada.`;
+      if (!result) {
+        this.imageProcessing = false;
+        this.localImageWarning = 'No se pudo leer la imagen. Intenta de nuevo.';
+        return;
       }
-      // importante: no llenar el campo URL con el data URL
+      this.previewImage = result;
+      this.previewImageError = false;
+      const originalKb = this.dataUrlKb(result);
+
+      if (originalKb <= BirthdayTemplateFormComponent.MAX_STORED_KB) {
+        this.pendingImageDataUrl = result;
+        this.template.imageUrl = ''; // se guarda la imagen local, no el campo URL
+        this.localImageWarning = `Imagen cargada (${originalKb} KB). Se guardará en la plantilla.`;
+        this.imageProcessing = false;
+        return;
+      }
+
+      this.localImageWarning = `Optimizando imagen (${originalKb} KB)...`;
+      this.compressImage(result)
+        .then((compressed) => {
+          this.previewImage = compressed;
+          this.previewImageError = false;
+          this.pendingImageDataUrl = compressed;
+          this.template.imageUrl = ''; // se guarda la imagen local, no el campo URL
+          this.localImageWarning = `Imagen optimizada automáticamente: ${originalKb} KB → ${this.dataUrlKb(compressed)} KB. Se guardará en la plantilla.`;
+          this.imageProcessing = false;
+        })
+        .catch(() => {
+          this.pendingImageDataUrl = null;
+          this.localImageWarning = `La imagen pesa ${originalKb} KB y no se pudo optimizar. Prueba con otra foto o usa una URL de imagen.`;
+          this.imageProcessing = false;
+        });
+    };
+    reader.onerror = () => {
+      this.imageProcessing = false;
+      this.localImageWarning = 'No se pudo leer la imagen. Intenta de nuevo.';
     };
     reader.readAsDataURL(file);
+  }
+
+  /** Redimensiona y comprime la imagen para que quepa en el correo (JPEG <= ~300 KB). */
+  private compressImage(source: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const naturalWidth = img.naturalWidth || img.width;
+          const naturalHeight = img.naturalHeight || img.height;
+          if (!naturalWidth || !naturalHeight) {
+            reject(new Error('La imagen no tiene dimensiones válidas.'));
+            return;
+          }
+
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('El navegador no permite procesar la imagen.'));
+            return;
+          }
+
+          const draw = (width: number, height: number, quality: number): string => {
+            canvas.width = width;
+            canvas.height = height;
+            ctx.fillStyle = '#ffffff'; // fondo blanco si la foto tenía transparencia
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            return canvas.toDataURL('image/jpeg', quality);
+          };
+
+          const scale = Math.min(1, BirthdayTemplateFormComponent.MAX_SIDE / Math.max(naturalWidth, naturalHeight));
+          let width = Math.max(1, Math.round(naturalWidth * scale));
+          let height = Math.max(1, Math.round(naturalHeight * scale));
+
+          let quality = 0.82;
+          let dataUrl = draw(width, height, quality);
+
+          // 1) Bajar la calidad mientras siga pesando demasiado.
+          while (this.dataUrlKb(dataUrl) > BirthdayTemplateFormComponent.MAX_STORED_KB && quality > 0.5) {
+            quality = Math.max(0.5, Math.round((quality - 0.08) * 100) / 100);
+            dataUrl = draw(width, height, quality);
+          }
+
+          // 2) Si aún no alcanza, reducir dimensiones.
+          while (this.dataUrlKb(dataUrl) > BirthdayTemplateFormComponent.MAX_STORED_KB && Math.max(width, height) > 480) {
+            width = Math.max(1, Math.round(width * 0.78));
+            height = Math.max(1, Math.round(height * 0.78));
+            dataUrl = draw(width, height, Math.max(0.55, quality));
+          }
+
+          if (this.dataUrlKb(dataUrl) > BirthdayTemplateFormComponent.MAX_STORED_KB) {
+            reject(new Error('La imagen sigue siendo demasiado pesada.'));
+            return;
+          }
+          resolve(dataUrl);
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.onerror = () => reject(new Error('No se pudo abrir la imagen.'));
+      img.src = source;
+    });
+  }
+
+  private dataUrlKb(dataUrl: string): number {
+    return Math.round((dataUrl.length * 3) / 4 / 1024);
   }
 
   onImageUrlChange(value: string): void {
@@ -112,6 +211,10 @@ export class BirthdayTemplateFormComponent implements OnInit {
   save(): void {
     this.error = '';
     this.success = '';
+    if (this.imageProcessing) {
+      this.error = 'Espera a que termine de optimizar la imagen.';
+      return;
+    }
     if (!this.template.name?.trim()) {
       this.error = 'El nombre de la plantilla es obligatorio.';
       return;
