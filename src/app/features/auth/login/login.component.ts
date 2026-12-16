@@ -118,7 +118,6 @@ export class LoginComponent {
   private getErrorMessage(error: HttpErrorResponse, fallback: string): string {
     if (error.status === 401) return 'Usuario o contraseña incorrectos.';
     if (error.status === 403) return 'No tienes permiso para acceder a esta aplicación.';
-    if (error.status === 409) return 'El usuario o el correo electrónico ya están registrados.';
     if (error.status === 0) return 'No se pudo conectar con el servidor. Inténtalo más tarde.';
 
     const body: unknown = error.error;
@@ -141,6 +140,8 @@ export class LoginComponent {
 
   sendVerificationCode(): void {
 
+    console.log('sendVerificationCode llamado, email:', this.email);
+
     if (!this.email) {
 
       this.errorMessage =
@@ -156,21 +157,23 @@ export class LoginComponent {
       .sendVerificationCode(this.email)
       .subscribe({
         next: () => {
-
+          console.log('sendVerificationCode: next');
           this.successMessage =
             'Código enviado correctamente al correo';
 
         },
-        error: () => {
-
-          this.errorMessage =
-            'No fue posible enviar el código';
+        error: (error: HttpErrorResponse) => {
+          console.log('sendVerificationCode: error', error.status, error.error);
+          this.errorMessage = this.getErrorMessage(
+            error,
+            'No fue posible enviar el código'
+          );
 
         }
       });
   }
 
-  verifyCode(): void {
+  verifyCode(): void {  
 
     if (!this.email || !this.verificationCode) {
       this.errorMessage =
@@ -179,7 +182,7 @@ export class LoginComponent {
     }
 
     this.authService
-      .verifyCode(this.email, this.verificationCode)
+      .verifyCode(this.email, this.verificationCode.trim())
       .subscribe({
         next: () => {
 
@@ -191,10 +194,12 @@ export class LoginComponent {
           this.errorMessage = '';
 
         },
-        error: () => {
+        error: (error: HttpErrorResponse) => {
 
-          this.errorMessage =
-            'El código es inválido o ha expirado';
+          this.errorMessage = this.getErrorMessage(
+            error,
+            'El código es inválido o ha expirado'
+          );
 
         }
       });
