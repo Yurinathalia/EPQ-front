@@ -141,18 +141,18 @@ export class LoginComponent {
 
   sendVerificationCode(): void {
 
-  if (!this.email) {
+    if (!this.email) {
 
-    this.errorMessage =
-      'Debe ingresar un correo electrónico';
+      this.errorMessage =
+        'Debe ingresar un correo electrónico';
 
-    return;
-  }
+      return;
+    }
 
-  this.errorMessage = '';
-  this.successMessage = '';
+    this.errorMessage = '';
+    this.successMessage = '';
 
-  this.authService
+    this.authService
       .sendVerificationCode(this.email)
       .subscribe({
         next: () => {
@@ -168,6 +168,36 @@ export class LoginComponent {
 
         }
       });
-}
+  }
+
+  verifyCode(): void {
+
+    if (!this.email || !this.verificationCode) {
+      this.errorMessage =
+        'Ingrese el correo y el código de verificación';
+      return;
+    }
+
+    this.authService
+      .verifyCode(this.email, this.verificationCode)
+      .subscribe({
+        next: () => {
+
+          this.emailVerified = true;
+
+          this.successMessage =
+            'Correo verificado correctamente';
+
+          this.errorMessage = '';
+
+        },
+        error: () => {
+
+          this.errorMessage =
+            'El código es inválido o ha expirado';
+
+        }
+      });
+  }
 
 }

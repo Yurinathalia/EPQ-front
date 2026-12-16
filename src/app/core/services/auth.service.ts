@@ -57,4 +57,17 @@ export class AuthService {
     );
   }
 
+  verifyCode(email: string, code: string) {
+    return this.http.post(
+      `${this.authUrl}/verificar`,
+      null,
+      {
+        params: {
+          correo: email,
+          codigo: code
+        }
+      }
+    );
+  }
+
 }

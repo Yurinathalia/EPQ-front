@@ -1,29 +1,29 @@
 <div class="login-page">
   <div class="background-effects">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
 
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-
-  <div class="grid-bg"></div>
-
-</div>
+    <div class="grid-bg"></div>
+  </div>
   <div class="login-card">
     <div class="login-header">
+      <div class="logo-circle">
+        <span>EPQ</span>
+      </div>
 
-  <div class="logo-circle">
-    <span>EPQ</span>
-  </div>
+      <h1>Talento Humano</h1>
 
-  <h1>Talento Humano</h1>
-
-  <p>Sistema de Gestión Institucional</p>
-
-</div>
+      <p>Sistema de Gestión Institucional</p>
+    </div>
 
     <h2>{{ isRegistering ? 'Crear cuenta' : 'Iniciar sesión' }}</h2>
     <p class="description">
-      {{ isRegistering ? 'Registra tus datos para acceder al sistema.' : 'Ingresa con tu usuario y contraseña.' }}
+      {{
+        isRegistering
+          ? 'Registra tus datos para acceder al sistema.'
+          : 'Ingresa con tu usuario y contraseña.'
+      }}
     </p>
 
     <p *ngIf="errorMessage" class="feedback error" role="alert">{{ errorMessage }}</p>
@@ -37,7 +37,8 @@
           placeholder="Usuario o correo electrónico"
           autocomplete="username"
           [(ngModel)]="identificador"
-          required>
+          required
+        />
 
         <div class="password-field">
           <input
@@ -46,79 +47,86 @@
             placeholder="Contraseña"
             autocomplete="current-password"
             [(ngModel)]="password"
-            required>
+            required
+          />
           <button
             type="button"
             class="password-toggle"
             [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
             [attr.aria-pressed]="showPassword"
-            (click)="togglePasswordVisibility()">
+            (click)="togglePasswordVisibility()"
+          >
             <svg *ngIf="!showPassword" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
             <svg *ngIf="showPassword" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
-              <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.4 15.4 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"></path>
+              <path
+                d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.4 15.4 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"
+              ></path>
             </svg>
           </button>
         </div>
       </ng-container>
 
       <ng-template #registrationFields>
+        <input
+          type="text"
+          name="username"
+          placeholder="Nombre de usuario"
+          autocomplete="username"
+          [(ngModel)]="username"
+          required
+        />
 
-  <input
-    type="text"
-    name="username"
-    placeholder="Nombre de usuario"
-    autocomplete="username"
-    [(ngModel)]="username"
-    required>
+        <input
+          type="email"
+          name="email"
+          placeholder="Correo electrónico"
+          autocomplete="email"
+          [(ngModel)]="email"
+          required
+        />
 
-  <input
-    type="email"
-    name="email"
-    placeholder="Correo electrónico"
-    autocomplete="email"
-    [(ngModel)]="email"
-    required>
+        <div class="verification-row">
+          <input
+            type="text"
+            name="verificationCode"
+            placeholder="Código de verificación"
+            [(ngModel)]="verificationCode"
+          />
 
-  <div class="verification-row">
+          <button type="button" class="send-code-button" (click)="sendVerificationCode()">
+            Enviar código
+          </button>
 
-    <input
-      type="text"
-      name="verificationCode"
-      placeholder="Código de verificación"
-      [(ngModel)]="verificationCode">
+          <button type="button" class="send-code-button" (click)="verifyCode()">
+            Verificar código
+          </button>
+        </div>
 
-    <button
-      type="button"
-      class="send-code-button"
-      (click)="sendVerificationCode()">
+        <input
+          type="password"
+          name="registrationPassword"
+          placeholder="Contraseña (mínimo 6 caracteres)"
+          autocomplete="new-password"
+          [(ngModel)]="registrationPassword"
+          minlength="6"
+          required
+        />
+      </ng-template>
 
-      Enviar código
-
-    </button>
-
-  </div>
-
-  <input
-    type="password"
-    name="registrationPassword"
-    placeholder="Contraseña (mínimo 6 caracteres)"
-    autocomplete="new-password"
-    [(ngModel)]="registrationPassword"
-    minlength="6"
-    required>
-
-</ng-template>
-
-
-      <button
-        type="submit"
-        class="login-button"
-        [disabled]="loading || authForm.invalid">
-        {{ loading ? (isRegistering ? 'Creando cuenta...' : 'Ingresando...') : (isRegistering ? 'Crear cuenta' : 'Ingresar') }}
+      <button type="submit" class="login-button" [disabled]="loading || authForm.invalid">
+        {{
+          loading
+            ? isRegistering
+              ? 'Creando cuenta...'
+              : 'Ingresando...'
+            : isRegistering
+              ? 'Crear cuenta'
+              : 'Ingresar'
+        }}
       </button>
     </form>
 
@@ -128,11 +136,7 @@
       {{ isRegistering ? '¿Ya tienes una cuenta?' : '¿Necesitas una cuenta nueva?' }}
     </p>
 
-    <button
-      type="button"
-      class="register-button"
-      [disabled]="loading"
-      (click)="toggleMode()">
+    <button type="button" class="register-button" [disabled]="loading" (click)="toggleMode()">
       {{ isRegistering ? 'Iniciar sesión' : 'Crear cuenta' }}
     </button>
   </div>
