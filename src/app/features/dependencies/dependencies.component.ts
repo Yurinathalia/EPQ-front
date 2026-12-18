@@ -108,8 +108,6 @@ export class DependenciesComponent {
     );
 
     // 2) Resolve the actual dependency record for this name.
-    // Prefer a root-level dependency record (parentId null) with same name; else any exact name match.
-    // Search in all (including inactive) so we can still resolve navigation targets.
     const anyDep = this.allDependencies.find((item: Dependency) =>
       item.parentId == null && this.normalizeName(item.name) === normalizedParent
     ) || this.allDependencies.find((item: Dependency) =>
@@ -121,23 +119,19 @@ export class DependenciesComponent {
       return;
     }
 
-    // Determine the id whose children we should show.
+    // Igual que al inicio: el id de /roots manda para los hijos directos de la raíz.
     const rootId = parentRecord?.id ?? anyDep?.id ?? null;
     this.selectedParentId = rootId;
     this.selectedRootDependency = anyDep || (parentRecord ? { id: parentRecord.id, name: parentRecord.name, active: parentRecord.active } : null);
 
-    const children = (rootId != null ? (this.childrenByParent.get(rootId) || []) : []).slice()
+    const children = (rootId != null ? (this.childrenByParent.get(rootId) || []) : [])
+      .slice()
       .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
-    // Build nodes from direct children.
     const nodes: Dependency[] = [];
     for (const child of children) {
       if (!nodes.some(n => n.id === child.id)) nodes.push(child);
     }
-
-    // Fallback: leaf dependency (no subdependencies). Don't duplicate the root as a node;
-    // the root pill already exposes "Ver empleados" for the selected dependency.
-    // (nodes stays empty -> UI shows the "no subdependencies" message + root action)
 
     this.rootNodes = nodes.map(dep => this.toNode(dep));
     this.layoutLevel(this.rootNodes);
@@ -171,8 +165,7 @@ export class DependenciesComponent {
       return;
     }
 
-    const children = (this.childrenByParent.get(node.id) || []).slice()
-      .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    const children = this.getChildren(node.dependency);
 
     if (children.length === 0) {
       // Leaf node: navigate to the employee list for this subdependency.
@@ -217,18 +210,38 @@ export class DependenciesComponent {
   }
 
   private toNode(dep: Dependency): MindNode {
-    const children = this.childrenByParent.get(dep.id) || [];
     return {
       id: dep.id,
       name: dep.name,
       dependency: dep,
-      hasChildren: children.length > 0,
+      hasChildren: this.getChildren(dep).length > 0,
       expanded: false,
       children: [],
       loadingChildren: false,
       x: 0,
       y: 0
     };
+  }
+
+  /**
+   * Hijos de un nodo, con la lógica original (childrenByParent.get(dep.id)), más:
+   * - No repite nodos que ya están visibles en el mapa (corta el bucle de GERENCIA).
+   * - Oculta LABORATORIO debajo de CONTROL INTERNO DISCIPLINARIO (no va ahí).
+   */
+  private getChildren(dep: Dependency): Dependency[] {
+    const blocked = new Set<number>([dep.id]);
+    if (this.selectedRootDependency) blocked.add(this.selectedRootDependency.id);
+    this.rootNodes.forEach(n => blocked.add(n.id));
+    this.activeLevels.forEach(level => level.forEach(n => blocked.add(n.id)));
+
+    const isDisciplinario =
+      this.normalizeName(dep.name) === this.normalizeName('CONTROL INTERNO DISCIPLINARIO');
+
+    return (this.childrenByParent.get(dep.id) || [])
+      .filter(child => !blocked.has(child.id))
+      .filter(child => !(isDisciplinario && this.normalizeName(child.name) === 'laboratorio'))
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }
 
   private layoutLevel(nodes: MindNode[]): void {
@@ -294,7 +307,3 @@ export class DependenciesComponent {
       .replace(/[^a-z0-9]/g, '');
   }
 }
-
-
-
-
