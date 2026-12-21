@@ -1,29 +1,225 @@
-.charts-grid {
-
+.summary-grid {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
 
-  grid-template-columns:
-      repeat(auto-fit, minmax(450px, 1fr));
+.summary-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 4px 15px rgba(0,0,0,.05);
+  cursor: pointer;
+  outline: none;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+  user-select: none;
+}
 
+.summary-card:hover,
+.summary-card:focus-visible {
+  transform: translateY(-6px);
+  border-color: #93c5fd;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, .14);
+}
+
+.summary-card:active {
+  transform: translateY(-2px) scale(.98);
+}
+
+.summary-card.selected {
+  transform: translateY(-6px);
+  border-color: #2563eb;
+  box-shadow: 0 12px 26px rgba(37, 99, 235, .22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary-card,
+  .summary-card:hover,
+  .summary-card:focus-visible,
+  .summary-card:active,
+  .summary-card.selected {
+    transition: none;
+    transform: none;
+  }
+}
+
+.summary-label {
+  display: block;
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.summary-value {
+  display: block;
+  font-size: 32px;
+  line-height: 1;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.summary-meta {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
   gap: 25px;
-
 }
 
 .chart-card {
-
   background: white;
-
   padding: 25px;
-
   border-radius: 20px;
-
   box-shadow: 0 4px 15px rgba(0,0,0,.08);
+}
 
+.chart-card-real {
+  grid-column: 1 / -1;
 }
 
 .chart-card h2 {
-
-  margin-bottom: 20px;
-
+  margin: 0;
+  font-size: 20px;
+  color: #1f2937;
 }
 
+.dependency-chart-wrap {
+  position: relative;
+  height: 380px;
+  width: 100%;
+}
+
+.dependency-chart-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.dependency-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(100%, 420px);
+  min-height: 34px;
+  margin-bottom: 14px;
+  padding: 6px 10px;
+  border: 1px dashed #dbe3ef;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.dependency-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+
+.dependency-readout.has-selection {
+  border-style: solid;
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.dependency-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2563eb;
+  flex: none;
+}
+
+.dependency-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.dependency-count-label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hint-icon {
+  font-size: 15px;
+}
+
+.chart-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.chart-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chart-badge.real {
+  background: #ecfdf5;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.chart-badge.pending {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+.feedback.error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin: 10px 0;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.empty {
+  padding: 20px;
+  color: #6b7280;
+}
+
+.chart-empty {
+  padding: 24px 0;
+}
+
+@media (max-width: 700px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dependency-chart-wrap {
+    height: 320px;
+  }
+}

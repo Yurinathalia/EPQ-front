@@ -1,103 +1,145 @@
 <div class="page-container">
 
-  <h1 class="page-title">
-    Estadísticas
-  </h1>
+  <h1 class="page-title">Estadísticas</h1>
+  <p class="page-subtitle">Indicadores y análisis de gestión</p>
 
-  <p class="page-subtitle">
-    Indicadores y análisis de gestión
-  </p>
+  <p class="feedback error" *ngIf="error">{{ error }}</p>
+  <div *ngIf="loading" class="empty">Cargando estadísticas...</div>
+
+  <div class="summary-grid" *ngIf="!loading">
+    <div
+      class="summary-card"
+      role="button"
+      tabindex="0"
+      [class.selected]="selectedSummaryKey === 'employees'"
+      [attr.aria-pressed]="selectedSummaryKey === 'employees'"
+      (click)="selectSummary('employees')"
+      (keydown.enter)="selectSummary('employees')"
+      (keydown.space)="selectSummary('employees'); $event.preventDefault()"
+    >
+      <span class="summary-label">Empleados</span>
+      <strong class="summary-value">{{ overview.employees }}</strong>
+      <span class="summary-meta">{{ overview.activeEmployees }} activos</span>
+    </div>
+    <div
+      class="summary-card"
+      role="button"
+      tabindex="0"
+      [class.selected]="selectedSummaryKey === 'dependencies'"
+      [attr.aria-pressed]="selectedSummaryKey === 'dependencies'"
+      (click)="selectSummary('dependencies')"
+      (keydown.enter)="selectSummary('dependencies')"
+      (keydown.space)="selectSummary('dependencies'); $event.preventDefault()"
+    >
+      <span class="summary-label">Dependencias</span>
+      <strong class="summary-value">{{ overview.dependencies }}</strong>
+      <span class="summary-meta">{{ overview.subdependencies }} subdependencias</span>
+    </div>
+    <div
+      class="summary-card"
+      role="button"
+      tabindex="0"
+      [class.selected]="selectedSummaryKey === 'absences'"
+      [attr.aria-pressed]="selectedSummaryKey === 'absences'"
+      (click)="selectSummary('absences')"
+      (keydown.enter)="selectSummary('absences')"
+      (keydown.space)="selectSummary('absences'); $event.preventDefault()"
+    >
+      <span class="summary-label">Ausencias</span>
+      <strong class="summary-value">{{ overview.absences }}</strong>
+      <span class="summary-meta">Registros totales</span>
+    </div>
+    <div
+      class="summary-card"
+      role="button"
+      tabindex="0"
+      [class.selected]="selectedSummaryKey === 'activities'"
+      [attr.aria-pressed]="selectedSummaryKey === 'activities'"
+      (click)="selectSummary('activities')"
+      (keydown.enter)="selectSummary('activities')"
+      (keydown.space)="selectSummary('activities'); $event.preventDefault()"
+    >
+      <span class="summary-label">Actividades</span>
+      <strong class="summary-value">{{ overview.activities }}</strong>
+      <span class="summary-meta">Registros totales</span>
+    </div>
+  </div>
 
   <div class="charts-grid">
 
-    <div class="chart-card">
+    <div class="chart-card chart-card-real">
+      <div class="chart-card-head">
+        <h2>Empleados por dependencia</h2>
+        <span class="chart-badge real">Datos reales</span>
+      </div>
 
-      <h2>Estado de las actividades</h2>
+      <div class="dependency-readout" [class.has-selection]="selectedDependency" aria-live="polite">
+        <ng-container *ngIf="selectedDependency; else chartHint">
+          <span class="dependency-indicator"></span>
+          <strong class="dependency-name" [title]="selectedDependency.name">
+            {{ selectedDependency.name }}
+          </strong>
+          <span class="dependency-count">
+            {{ selectedDependency.employees }}
+            <span class="dependency-count-label">empleado(s)</span>
+          </span>
+        </ng-container>
+        <ng-template #chartHint>
+          <span class="hint-icon">👆</span>
+          Haz clic en una barra para ver el nombre y la cantidad de empleados.
+        </ng-template>
+      </div>
 
-      <canvas
-        baseChart
-        [data]="{
-          labels: activityStatusLabels,
-          datasets: activityStatusData
-        }"
-        [type]="'pie'">
-      </canvas>
-
+      <div *ngIf="dependencyLabels.length === 0" class="empty chart-empty">No hay datos para mostrar.</div>
+      <div class="dependency-chart-wrap" *ngIf="dependencyLabels.length > 0">
+        <canvas
+          baseChart
+          [data]="{ labels: dependencyLabels, datasets: dependencyData }"
+          [options]="dependencyChartOptions"
+          [type]="'bar'"
+          (chartClick)="onDependencyChartClick($event)">
+        </canvas>
+      </div>
     </div>
 
     <div class="chart-card">
-
-      <h2>Actividades por mes</h2>
-
-      <canvas
-        baseChart
-        [data]="{
-          labels: monthlyActivitiesLabels,
-          datasets: monthlyActivitiesData
-        }"
-        [type]="'line'">
-      </canvas>
-
+      <div class="chart-card-head">
+        <h2>Estado de las actividades</h2>
+        <span class="chart-badge pending">Pendiente de conectar</span>
+      </div>
+      <canvas baseChart [data]="{ labels: activityStatusLabels, datasets: activityStatusData }" [type]="'pie'"></canvas>
     </div>
 
     <div class="chart-card">
-
-      <h2>Empleados por dependencia</h2>
-
-      <canvas
-        baseChart
-        [data]="{
-          labels: dependencyLabels,
-          datasets: dependencyData
-        }"
-        [type]="'bar'">
-      </canvas>
-
+      <div class="chart-card-head">
+        <h2>Actividades por mes</h2>
+        <span class="chart-badge pending">Pendiente de conectar</span>
+      </div>
+      <canvas baseChart [data]="{ labels: monthlyActivitiesLabels, datasets: monthlyActivitiesData }" [type]="'line'"></canvas>
     </div>
 
     <div class="chart-card">
-
-      <h2>Distribución de ausencias</h2>
-
-      <canvas
-        baseChart
-        [data]="{
-          labels: absenceLabels,
-          datasets: absenceData
-        }"
-        [type]="'doughnut'">
-      </canvas>
-
+      <div class="chart-card-head">
+        <h2>Distribución de ausencias</h2>
+        <span class="chart-badge pending">Pendiente de conectar</span>
+      </div>
+      <canvas baseChart [data]="{ labels: absenceLabels, datasets: absenceData }" [type]="'doughnut'"></canvas>
     </div>
 
     <div class="chart-card">
-
-      <h2>Incapacidades por mes</h2>
-
-      <canvas
-        baseChart
-        [data]="{
-          labels: sickLeavesMonthLabels,
-          datasets: sickLeavesMonthData
-        }"
-        [type]="'line'">
-      </canvas>
-
+      <div class="chart-card-head">
+        <h2>Incapacidades por mes</h2>
+        <span class="chart-badge pending">Pendiente de conectar</span>
+      </div>
+      <canvas baseChart [data]="{ labels: sickLeavesMonthLabels, datasets: sickLeavesMonthData }" [type]="'line'"></canvas>
     </div>
 
     <div class="chart-card">
-
-      <h2>Vacaciones por mes</h2>
-
-      <canvas
-        baseChart
-        [data]="{
-          labels: vacationMonthLabels,
-          datasets: vacationMonthData
-        }"
-        [type]="'bar'">
-      </canvas>
-
+      <div class="chart-card-head">
+        <h2>Vacaciones por mes</h2>
+        <span class="chart-badge pending">Pendiente de conectar</span>
+      </div>
+      <canvas baseChart [data]="{ labels: vacationMonthLabels, datasets: vacationMonthData }" [type]="'bar'"></canvas>
     </div>
 
   </div>

@@ -4,23 +4,25 @@ import { Observable } from 'rxjs';
 
 import { Statistics } from '../models/statistics.model';
 
+export type StatisticsOverview = Statistics;
+
 @Injectable({
   providedIn: 'root'
 })
 export class StatisticsService {
+  private readonly apiUrl = 'http://localhost:8080/api/statistics';
 
-  private readonly apiUrl =
-    'http://localhost:8080/api/statistics/overview';
-
-  constructor(
-    private http: HttpClient
-  ) {}
+  constructor(private http: HttpClient) {}
 
   getDashboardStatistics(): Observable<Statistics> {
+    return this.http.get<Statistics>(`${this.apiUrl}/overview`);
+  }
 
-    return this.http.get<Statistics>(
-      this.apiUrl
-    );
+  getOverview(): Observable<StatisticsOverview> {
+    return this.getDashboardStatistics();
+  }
 
+  getEmployeeCountsByDependency(): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`${this.apiUrl}/employees-by-dependency`);
   }
 }
