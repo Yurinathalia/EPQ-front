@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from './core/services/auth.service';
 
 type NavigationSection =
@@ -67,6 +68,9 @@ export class AppComponent {
     private authService: AuthService
   ) {
     this.leerUsuario();
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe(() => this.leerUsuario());
   }
 
   isNavigationActive(section: NavigationSection): boolean {
@@ -138,7 +142,11 @@ export class AppComponent {
       if (typeof localStorage === 'undefined') return;
 
       const token = localStorage.getItem('epq_access_token');
-      if (!token) return;
+      if (!token) {
+        this.usuario = 'Mi cuenta';
+        this.usuarioRol = '';
+        return;
+      }
 
       const payload = token.split('.')[1];
       if (!payload) return;
@@ -147,7 +155,7 @@ export class AppComponent {
       const relleno = '='.repeat((4 - (normalizado.length % 4)) % 4);
       const datos = JSON.parse(atob(normalizado + relleno));
 
-      this.usuario = datos.username ?? datos.sub ?? 'Mi cuenta';
+      this.usuario = datos.username ?? datos.sub ?? datos.email ?? 'Mi cuenta';
       this.usuarioRol = datos.role ?? '';
     } catch {
       this.usuario = 'Mi cuenta';
