@@ -16,6 +16,8 @@ export class BirthdayNoticeComponent implements OnInit {
 
   birthdays: Birthday[] = [];
   visible = true;
+  minimized = false;
+  showUpcoming = false;
   loading = true;
   sendMode: 'MANUAL' | 'AUTO' = 'MANUAL';
 
@@ -93,41 +95,42 @@ export class BirthdayNoticeComponent implements OnInit {
 
   get message(): string {
     if (!this.hasBirthdays) {
-      return 'Cuando se acerque el cumpleaños de un empleado, aquí te avisaremos para que no se pase la fecha.';
+      return 'Cuando se acerque el cumpleaños de un empleado, aquí te avisaremos.';
     }
 
     const today = this.todayBirthdays;
-    const upcoming = this.upcomingBirthdays;
-    const upcomingText = this.upcomingText(upcoming);
-
     if (today.length > 0) {
-      const parts = today.map((b) => this.todayActionText(b));
-      const base = parts.join(' ');
-      return upcomingText ? `${base} ${upcomingText}` : base;
+      if (today.length === 1) {
+        return this.todayActionText(today[0]);
+      }
+      return `Hoy celebran ${today.length} personas. No olvides felicitarlas.`;
     }
 
-    const next = upcoming.slice(0, 3).map((b) => `${this.nameWithDependency(b)} (${this.birthDateLabel(b)})`).join(', ');
-    const extra = upcoming.length > 3 ? ` y ${upcoming.length - 3} más` : '';
-    return `Próximos cumpleaños: ${next}${extra}. Prepara una felicitación para que su día se sienta especial.`;
+    const upcoming = this.upcomingBirthdays;
+    if (upcoming.length === 1) {
+      return `Pronto celebra ${this.name(upcoming[0])}.`;
+    }
+    return `Hay ${upcoming.length} cumpleaños próximos esta semana.`;
   }
 
   private todayActionText(b: Birthday): string {
-    const who = this.nameWithDependency(b);
-    const date = this.birthDateLabel(b);
+    const who = this.name(b);
     if (b.notificationSent) {
-      return `Ya enviaste la felicitación a ${who} (${date}).`;
+      return `Ya enviaste la felicitación a ${who}.`;
     }
     if (this.sendMode === 'AUTO') {
-      return `La felicitación para ${who} (${date}) se enviará automáticamente.`;
+      return `La felicitación para ${who} se enviará automáticamente.`;
     }
-    return `Envíale felicitaciones a ${who} (${date}).`;
+    return `Envíale una felicitación a ${who}.`;
   }
 
-  private upcomingText(upcoming: Birthday[]): string {
+  get upcomingSummary(): string {
+    const upcoming = this.upcomingBirthdays;
     if (upcoming.length === 0) return '';
-    const next = upcoming.slice(0, 2).map((b) => `${this.nameWithDependency(b)} (${this.birthDateLabel(b)})`).join(', ');
-    const extra = upcoming.length > 2 ? ` y ${upcoming.length - 2} más` : '';
-    return `Próximamente: ${next}${extra}.`;
+    if (upcoming.length === 1) {
+      return `Próximo: ${this.name(upcoming[0])} (${this.birthDateLabel(upcoming[0])})`;
+    }
+    return `Próximos: ${upcoming.length} cumpleaños esta semana`;
   }
 
   name(b: Birthday): string {
@@ -169,6 +172,20 @@ export class BirthdayNoticeComponent implements OnInit {
 
   close(event: MouseEvent): void {
     event.stopPropagation();
-    this.visible = false;
+    this.minimized = true;
+  }
+
+  reopen(event?: MouseEvent): void {
+    event?.stopPropagation();
+    this.minimized = false;
+  }
+
+  toggleUpcoming(event: MouseEvent): void {
+    event.stopPropagation();
+    this.showUpcoming = !this.showUpcoming;
+  }
+
+  get upcomingPreview(): Birthday[] {
+    return this.upcomingBirthdays.slice(0, 3);
   }
 }

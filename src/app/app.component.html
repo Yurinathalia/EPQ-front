@@ -117,24 +117,56 @@
       <div class="topbar-actions">
         <app-notification-bell></app-notification-bell>
 
-        <div class="user-chip" title="Usuario actual">
-          <div class="avatar" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-            <span class="avatar-status"></span>
-          </div>
-          <div class="user-copy">
-            <span class="user-hola">Bienvenido(a),</span>
-            <span class="user-name">{{ usuario }}</span>
+        <div #userMenuContainer class="user-menu-container">
+          <button
+            type="button"
+            class="user-chip user-chip-button"
+            title="Cuenta"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="showUserMenu"
+            (click)="toggleUserMenu()"
+          >
+            <div class="avatar" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <span class="avatar-status"></span>
+            </div>
+            <div class="user-copy">
+              <span class="user-hola">Bienvenido(a),</span>
+              <span class="user-name">{{ usuario }}</span>
+            </div>
+            <span class="user-menu-caret" [class.open]="showUserMenu" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
+          </button>
+
+          <div class="user-menu" *ngIf="showUserMenu" role="menu" aria-label="Menú de cuenta">
+            <div class="user-menu-header">
+              <span class="user-menu-name">{{ usuario }}</span>
+              <span class="user-menu-role" *ngIf="usuarioRol">{{ usuarioRol }}</span>
+            </div>
+            <div class="user-menu-divider"></div>
+            <button type="button" class="user-menu-item user-menu-item-danger" role="menuitem" (click)="cerrarSesion()">
+              <span class="user-menu-item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+              </span>
+              <span>Cerrar sesión</span>
+            </button>
           </div>
         </div>
       </div>

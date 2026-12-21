@@ -120,10 +120,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: #ffffff;
+  border: 1px solid #f3d7c3;
+  box-shadow: 0 1px 2px rgba(124, 45, 18, 0.06);
 }
 
 .person {
@@ -266,6 +267,90 @@
 @keyframes bannerGlow {
   0%, 100% { box-shadow: 0 16px 40px rgba(180, 83, 9, 0.12); }
   50%      { box-shadow: 0 20px 48px rgba(251, 146, 60, 0.22); }
+}
+
+.notice-upcoming {
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.notice-upcoming-block {
+  margin-top: 10px;
+}
+
+.notice-upcoming-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #f3d7c3;
+  box-shadow: 0 1px 2px rgba(124, 45, 18, 0.06);
+  color: #5b3424;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.notice-upcoming-toggle:hover {
+  background: #fffaf7;
+  border-color: #e8bfa3;
+}
+
+.notice-upcoming-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #c2410c;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.notice-upcoming-chevron.open {
+  transform: rotate(180deg);
+}
+
+.notice-list-upcoming {
+  margin-top: 8px;
+}
+
+.birthday-notice-reopen {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 2100;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(180, 83, 9, 0.18);
+}
+
+.birthday-notice-reopen:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(180, 83, 9, 0.24);
+}
+
+.reopen-icon {
+  font-size: 16px;
+  line-height: 1;
 }
 
 @media (max-width: 640px) {

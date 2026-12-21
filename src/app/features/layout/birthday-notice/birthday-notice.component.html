@@ -1,5 +1,17 @@
+<button
+  *ngIf="visible && !loading && minimized && variant === 'floating'"
+  type="button"
+  class="birthday-notice-reopen"
+  (click)="reopen($event)"
+  aria-label="Mostrar aviso de cumpleaños"
+  title="Mostrar aviso de cumpleaños"
+>
+  <span class="reopen-icon" aria-hidden="true">🎂</span>
+  <span class="reopen-text">Cumpleaños</span>
+</button>
+
 <div
-  *ngIf="visible && !loading"
+  *ngIf="visible && !loading && !minimized"
   class="birthday-notice"
   [class.floating]="variant === 'floating'"
   [class.banner]="variant === 'banner'"
@@ -31,14 +43,15 @@
     type="button"
     class="notice-close"
     (click)="close($event)"
-    aria-label="Cerrar aviso"
+    aria-label="Ocultar aviso"
+    title="Ocultar aviso"
   >
     ×
   </button>
 
   <div class="notice-body">
     <div class="notice-badge">
-      <span class="badge-icon">🎉</span>
+      <span class="badge-icon">🎂</span>
       <span class="badge-text">Cumpleaños EPQ</span>
     </div>
 
@@ -46,17 +59,33 @@
     <h3 class="notice-title">{{ title }}</h3>
     <p class="notice-message">{{ message }}</p>
 
-    <ul class="notice-list" *ngIf="hasBirthdays">
-      <li *ngFor="let b of birthdays | slice:0:3">
+    <ul class="notice-list" *ngIf="todayBirthdays.length > 0">
+      <li *ngFor="let b of todayBirthdays | slice:0:3">
         <span class="person">{{ name(b) }}</span>
-        <span class="when">{{ dayLabel(b.nextBirthday || b.birthDate) }}</span>
+        <span class="when">Hoy</span>
       </li>
     </ul>
 
-    <div class="notice-cta" *ngIf="variant !== 'banner'">
-      <span>{{ hasBirthdays ? 'Ver plantillas y felicitar' : 'Ir a plantillas' }}</span>
-      <span class="cta-arrow">→</span>
+    <div class="notice-upcoming-block" *ngIf="upcomingBirthdays.length > 0">
+      <button
+        type="button"
+        class="notice-upcoming-toggle"
+        (click)="toggleUpcoming($event)"
+        [attr.aria-expanded]="showUpcoming"
+      >
+        <span>{{ showUpcoming ? 'Ocultar próximos cumpleaños' : 'Ver próximos cumpleaños (' + upcomingPreview.length + ')' }}</span>
+        <span class="notice-upcoming-chevron" [class.open]="showUpcoming" aria-hidden="true">▾</span>
+      </button>
+
+      <ul class="notice-list notice-list-upcoming" *ngIf="showUpcoming">
+        <li *ngFor="let b of upcomingPreview">
+          <span class="person">{{ name(b) }}</span>
+          <span class="when">{{ dayLabel(b.nextBirthday || b.birthDate) }}</span>
+        </li>
+      </ul>
     </div>
+
+
   </div>
 
   <div class="cloud-tail" *ngIf="variant === 'floating'" aria-hidden="true">

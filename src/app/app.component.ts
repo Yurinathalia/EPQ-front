@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from './core/services/auth.service';
 
 type NavigationSection =
   | 'dashboard'
@@ -22,10 +23,15 @@ type NavigationSection =
 export class AppComponent {
   title = 'front-epq';
   usuario = 'Mi cuenta';
+  usuarioRol = '';
   showDependencies = false;
+  showUserMenu = false;
 
   @ViewChild('dependencyContainer')
   private dependencyContainer?: ElementRef<HTMLElement>;
+
+  @ViewChild('userMenuContainer')
+  private userMenuContainer?: ElementRef<HTMLElement>;
 
   private readonly titulos: Record<string, string> = {
     '/dashboard': 'Panel principal',
@@ -56,7 +62,10 @@ export class AppComponent {
     birthdayTemplates: ['/birthday-templates', '/birthday-template-form']
   };
 
-  constructor(private router: Router) {
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {
     this.leerUsuario();
   }
 
@@ -75,11 +84,35 @@ export class AppComponent {
     this.showDependencies = false;
   }
 
+  toggleUserMenu(): void {
+    this.showUserMenu = !this.showUserMenu;
+  }
+
+  closeUserMenu(): void {
+    this.showUserMenu = false;
+  }
+
+  cerrarSesion(): void {
+    this.closeUserMenu();
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+
   @HostListener('document:click', ['$event'])
-  closeDependenciesOnOutsideClick(event: MouseEvent): void {
-    if (!this.dependencyContainer?.nativeElement.contains(event.target as Node)) {
+  closeMenusOnOutsideClick(event: MouseEvent): void {
+    const target = event.target as Node;
+    if (!this.dependencyContainer?.nativeElement.contains(target)) {
       this.closeDependencies();
     }
+    if (!this.userMenuContainer?.nativeElement.contains(target)) {
+      this.closeUserMenu();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeMenusOnEscape(): void {
+    this.closeDependencies();
+    this.closeUserMenu();
   }
 
   get isLoginRoute(): boolean {
@@ -99,7 +132,7 @@ export class AppComponent {
     return 'Panel principal';
   }
 
-  /** Lee el nombre de usuario del token JWT ya guardado por AuthService. */
+  /** Lee el nombre de usuario y rol del token JWT ya guardado por AuthService. */
   private leerUsuario(): void {
     try {
       if (typeof localStorage === 'undefined') return;
@@ -115,8 +148,10 @@ export class AppComponent {
       const datos = JSON.parse(atob(normalizado + relleno));
 
       this.usuario = datos.username ?? datos.sub ?? 'Mi cuenta';
+      this.usuarioRol = datos.role ?? '';
     } catch {
       this.usuario = 'Mi cuenta';
+      this.usuarioRol = '';
     }
   }
 }

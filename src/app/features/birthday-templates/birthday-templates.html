@@ -4,45 +4,14 @@
   <h1 class="page-title">Plantillas de cumpleaños</h1>
   <p class="page-subtitle">Administra las plantillas y define cómo se enviarán las felicitaciones.</p>
 
-  <p class="feedback error" *ngIf="error">{{ error }}</p>
-  <p class="feedback success" *ngIf="success">{{ success }}</p>
+  <p class="feedback error" *ngIf="error && !showSettings">{{ error }}</p>
+  <p class="feedback success" *ngIf="success && !showSettings">{{ success }}</p>
 
-  <div class="settings-card">
-    <h2>Configuración de envío</h2>
-    <div class="settings-grid">
-      <div class="setting">
-        <label class="setting-label">Modo de envío</label>
-        <div class="options">
-          <label class="option"><input type="radio" name="sendMode" [(ngModel)]="settings.sendMode" value="MANUAL"> Manual</label>
-          <label class="option"><input type="radio" name="sendMode" [(ngModel)]="settings.sendMode" value="AUTO"> Automático</label>
-        </div>
-        <small class="hint" *ngIf="settings.sendMode === 'MANUAL'">Se mostrará la opción de enviar la felicitación al correo manualmente.</small>
-        <small class="hint" *ngIf="settings.sendMode === 'AUTO'">El sistema enviará la felicitación cuando detecte empleados que cumplan años hoy.</small>
-      </div>
-
-      <div class="setting">
-        <label class="setting-label">Selección de plantilla</label>
-        <div class="options">
-          <label class="option"><input type="radio" name="selectionMode" [(ngModel)]="settings.selectionMode" value="MANUAL"> Manual (una plantilla fija)</label>
-          <label class="option"><input type="radio" name="selectionMode" [(ngModel)]="settings.selectionMode" value="RANDOM"> Aleatoria</label>
-        </div>
-        <small class="hint" *ngIf="settings.selectionMode === 'MANUAL'">Siempre se enviará la plantilla predeterminada que elijas.</small>
-        <small class="hint" *ngIf="settings.selectionMode === 'RANDOM'">Se enviará una plantilla diferente al azar para cada empleado que cumpla años, usando las plantillas activas disponibles.</small>
-      </div>
-    </div>
-
-    <div class="setting warning" *ngIf="settings.selectionMode === 'MANUAL' && !settings.defaultTemplateId">
-      Falta escoger una plantilla predeterminada. Marca la casilla de una plantilla.
-    </div>
-
-    <div class="settings-actions">
-      <button class="btn btn-primary" type="button" (click)="saveSettings()" [disabled]="savingSettings">
-        {{ savingSettings ? 'Guardando...' : 'Guardar configuración' }}
-      </button>
-    </div>
-  </div>
-
-  <div class="actions">
+  <div class="actions actions-bar">
+    <button class="btn btn-secondary btn-config" type="button" (click)="openSettings()">
+      <span class="btn-icon" aria-hidden="true">⚙</span>
+      <span>Configuración de envío</span>
+    </button>
     <button class="btn btn-primary" routerLink="/birthday-template-form">Nueva plantilla</button>
   </div>
 
@@ -52,15 +21,11 @@
   <div class="cards-grid">
     <div class="card" *ngFor="let template of templates" [class.is-default]="template.isDefault">
       <div class="card-top">
-        <label class="default-pick" *ngIf="settings.selectionMode === 'MANUAL'" [title]="template.isDefault ? 'Quitar plantilla predeterminada' : 'Marcar como predeterminada'">
-          <input type="checkbox"
-                 class="default-checkbox"
-                 [checked]="!!template.isDefault"
-                 [disabled]="savingSettings"
-                 (change)="onDefaultCheck(template, $event)">
-          <span class="pick-label">Predeterminada</span>
-        </label>
-        <span class="badge muted" *ngIf="!template.active">Inactiva</span>
+        <div class="card-top-left">
+          <span class="badge" *ngIf="template.isDefault">Predeterminada</span>
+          <span class="badge muted" *ngIf="!template.active">Inactiva</span>
+        </div>
+        <span class="template-number">Plantilla {{ template.id }}</span>
       </div>
 
       <div class="image-container">
@@ -82,6 +47,82 @@
         <button class="btn btn-danger" type="button" (click)="remove(template)" [disabled]="template.isDefault">Eliminar</button>
       </div>
       <small class="hint" *ngIf="template.isDefault">Esta plantilla es la predeterminada. No se puede eliminar.</small>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-overlay" *ngIf="showSettings" (click)="requestCloseSettings()">
+  <div class="confirm-modal settings-modal" role="dialog" aria-modal="true" aria-label="Configuración de envío" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <p class="modal-kicker">Plantillas de cumpleaños</p>
+        <h3 class="confirm-title modal-title">Configuración de envío</h3>
+        <p class="modal-subtitle">Define cómo y con qué plantilla se enviarán las felicitaciones.</p>
+      </div>
+      <button type="button" class="modal-close" (click)="requestCloseSettings()" aria-label="Cerrar" [disabled]="savingSettings">×</button>
+    </div>
+
+    <p class="feedback error modal-feedback" *ngIf="error">{{ error }}</p>
+
+    <div class="settings-grid modal-settings-grid">
+      <div class="setting">
+        <label class="setting-label">Modo de envío</label>
+        <div class="options">
+          <label class="option"><input type="radio" name="sendMode" [(ngModel)]="settingsDraft.sendMode" value="MANUAL"> Manual</label>
+          <label class="option"><input type="radio" name="sendMode" [(ngModel)]="settingsDraft.sendMode" value="AUTO"> Automático</label>
+        </div>
+        <small class="hint" *ngIf="settingsDraft.sendMode === 'MANUAL'">Se mostrará la opción de enviar la felicitación al correo manualmente.</small>
+        <small class="hint" *ngIf="settingsDraft.sendMode === 'AUTO'">El sistema enviará la felicitación cuando detecte empleados que cumplan años hoy.</small>
+      </div>
+
+      <div class="setting">
+        <label class="setting-label">Selección de plantilla</label>
+        <div class="options">
+          <label class="option"><input type="radio" name="selectionMode" [(ngModel)]="settingsDraft.selectionMode" (ngModelChange)="onSelectionModeChange($event)" value="MANUAL"> Manual (una plantilla fija)</label>
+          <label class="option"><input type="radio" name="selectionMode" [(ngModel)]="settingsDraft.selectionMode" (ngModelChange)="onSelectionModeChange($event)" value="RANDOM"> Aleatoria</label>
+        </div>
+        <small class="hint" *ngIf="settingsDraft.selectionMode === 'MANUAL'">Siempre se enviará la plantilla predeterminada que elijas.</small>
+        <small class="hint" *ngIf="settingsDraft.selectionMode === 'RANDOM'">Se enviará una plantilla diferente al azar para cada empleado que cumpla años, usando las plantillas activas disponibles.</small>
+      </div>
+    </div>
+
+    <div class="setting default-template-setting" *ngIf="settingsDraft.selectionMode === 'MANUAL'">
+      <label class="setting-label" for="defaultTemplateId">Plantilla predeterminada <span class="required-mark">*</span></label>
+      <select id="defaultTemplateId" class="settings-select" [(ngModel)]="settingsDraft.defaultTemplateId" name="defaultTemplateId">
+        <option [ngValue]="null">Selecciona una plantilla</option>
+        <option *ngFor="let template of activeTemplates" [ngValue]="template.id">Plantilla {{ template.id }}: {{ template.name }}</option>
+      </select>
+      <small class="hint">Esta es la plantilla que se usará para las felicitaciones cuando la selección sea manual.</small>
+      <p class="field-warning" *ngIf="manualDefaultMissing">Selecciona una plantilla predeterminada para poder guardar.</p>
+      <p class="field-warning" *ngIf="!manualDefaultMissing && activeTemplates.length === 0">No hay plantillas activas. Crea una plantilla o usa selección aleatoria.</p>
+    </div>
+
+    <div class="setting info-note" *ngIf="settingsDraft.selectionMode === 'RANDOM'">
+      Con selección aleatoria no necesitas elegir una plantilla predeterminada.
+    </div>
+
+    <div class="confirm-actions modal-actions">
+      <button class="btn btn-secondary" type="button" (click)="requestCloseSettings()" [disabled]="savingSettings">Cancelar</button>
+      <button class="btn btn-primary" type="button" (click)="saveSettings('Configuración guardada.', true)" [disabled]="!canSaveSettings">
+        {{ savingSettings ? 'Guardando...' : 'Guardar configuración' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-overlay confirm-overlay-nested" *ngIf="showUnsavedSettingsConfirm" (click)="continueEditingSettings()">
+  <div class="confirm-modal" role="dialog" aria-modal="true" aria-label="Cambios sin guardar" (click)="$event.stopPropagation()">
+    <div class="confirm-icon warning-icon">!</div>
+    <h3 class="confirm-title">Cambios sin guardar</h3>
+    <p class="confirm-text">
+      Hiciste cambios en la configuración. Si sales ahora, se perderán.
+    </p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" type="button" (click)="continueEditingSettings()" [disabled]="savingSettings">Seguir editando</button>
+      <button class="btn btn-danger" type="button" (click)="discardSettingsChanges()" [disabled]="savingSettings">Salir sin guardar</button>
+      <button class="btn btn-primary" type="button" (click)="saveSettingsAndClose()" [disabled]="!canSaveSettings">
+        {{ savingSettings ? 'Guardando...' : 'Guardar y salir' }}
+      </button>
     </div>
   </div>
 </div>

@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
+
+type RegisterStep = 'form' | 'verify';
 
 @Component({
   selector: 'app-login',
@@ -9,17 +11,24 @@ import { AuthService } from '../../../core/services/auth.service';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent {
+export class LoginComponent implements OnDestroy {
+  readonly codeExpirySeconds = 10 * 60;
+
   identificador = '';
   password = '';
   username = '';
   email = '';
   registrationPassword = '';
+  verificationCode = '';
   isRegistering = false;
+  registerStep: RegisterStep = 'form';
   showPassword = false;
   loading = false;
   errorMessage = '';
   successMessage = '';
+  codeRemainingSeconds = 0;
+
+  private codeTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private readonly authService: AuthService,
@@ -27,11 +36,30 @@ export class LoginComponent {
     private readonly route: ActivatedRoute
   ) { }
 
+  ngOnDestroy(): void {
+    this.clearCodeTimer();
+  }
+
+  get codeExpired(): boolean {
+    return this.registerStep === 'verify' && this.codeRemainingSeconds <= 0;
+  }
+
+  get codeTimeLabel(): string {
+    const total = Math.max(0, this.codeRemainingSeconds);
+    const minutes = Math.floor(total / 60);
+    const seconds = total % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+
   submit(): void {
     if (this.loading) return;
 
     if (this.isRegistering) {
-      this.register();
+      if (this.registerStep === 'form') {
+        this.startRegistration();
+      } else {
+        this.completeRegistration();
+      }
       return;
     }
 
@@ -59,55 +87,174 @@ export class LoginComponent {
     if (this.loading) return;
 
     this.isRegistering = !this.isRegistering;
+    this.registerStep = 'form';
     this.showPassword = false;
     this.errorMessage = '';
     this.successMessage = '';
+    this.verificationCode = '';
+    this.clearCodeTimer();
+    this.codeRemainingSeconds = 0;
   }
 
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }
 
-  private register(): void {
-    const username = this.username.trim();
-    const email = this.email.trim();
+  goBackToRegisterForm(): void {
+    if (this.loading) return;
+    this.registerStep = 'form';
+    this.verificationCode = '';
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.clearCodeTimer();
+    this.codeRemainingSeconds = 0;
+  }
 
-    if (!username || !email || this.registrationPassword.length < 6) return;
+  resendVerificationCode(): void {
+    if (this.loading) return;
+    const email = this.email.trim();
+    if (!email) {
+      this.errorMessage = 'Debe ingresar un correo electrónico.';
+      return;
+    }
 
     this.loading = true;
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.authService.register({
-      username,
-      email,
-      password: this.registrationPassword
-    }).subscribe({
+    this.authService.sendVerificationCode(email).subscribe({
       next: () => {
-        this.authService.login({
-          identificador: username,
-          password: this.registrationPassword
-        }).subscribe({
-          next: () => this.navigateAfterLogin(),
-          error: () => {
-            this.loading = false;
-            this.isRegistering = false;
-            this.identificador = username;
-            this.password = '';
-            this.registrationPassword = '';
-            this.successMessage =
-              'La cuenta se creó correctamente. Inicia sesión con tu usuario y contraseña.';
-          }
-        });
+        this.loading = false;
+        this.verificationCode = '';
+        this.startCodeTimer();
+        this.successMessage = 'Te enviamos un nuevo código de verificación a tu correo.';
+      },
+      error: (error: HttpErrorResponse) => {
+        this.loading = false;
+        this.errorMessage = this.getErrorMessage(error, 'No fue posible enviar el código. Intenta reenviar.');
+      }
+    });
+  }
+
+  private startRegistration(): void {
+    const username = this.username.trim();
+    const email = this.email.trim();
+
+    if (!username || !email || this.registrationPassword.length < 6) {
+      this.errorMessage = 'Completa todos los campos. La contraseña debe tener mínimo 6 caracteres.';
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.authService.sendVerificationCode(email).subscribe({
+      next: () => {
+        this.loading = false;
+        this.registerStep = 'verify';
+        this.verificationCode = '';
+        this.startCodeTimer();
+        this.successMessage = `Te enviamos un código de verificación a ${email}.`;
       },
       error: (error: HttpErrorResponse) => {
         this.loading = false;
         this.errorMessage = this.getErrorMessage(
           error,
-          'No fue posible crear la cuenta. Verifica los datos e inténtalo de nuevo.'
+          'No fue posible enviar el código de verificación. Inténtalo de nuevo.'
         );
       }
     });
+  }
+
+  private completeRegistration(): void {
+    const username = this.username.trim();
+    const email = this.email.trim();
+    const code = this.verificationCode.trim();
+
+    if (this.codeExpired) {
+      this.errorMessage = 'El código expiró. Solicita un nuevo código para continuar.';
+      return;
+    }
+
+    if (!code) {
+      this.errorMessage = 'Ingresa el código de verificación que llegó a tu correo.';
+      return;
+    }
+
+    if (!username || !email || this.registrationPassword.length < 6) {
+      this.errorMessage = 'Faltan datos del registro. Vuelve al paso anterior y revísalos.';
+      this.registerStep = 'form';
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.authService.verifyCode(email, code).subscribe({
+      next: () => {
+        this.clearCodeTimer();
+        this.authService.register({
+          username,
+          email,
+          password: this.registrationPassword
+        }).subscribe({
+          next: () => {
+            this.authService.login({
+              identificador: username,
+              password: this.registrationPassword
+            }).subscribe({
+              next: () => this.navigateAfterLogin(),
+              error: () => {
+                this.loading = false;
+                this.isRegistering = false;
+                this.registerStep = 'form';
+                this.identificador = username;
+                this.password = '';
+                this.registrationPassword = '';
+                this.verificationCode = '';
+                this.successMessage = 'La cuenta se creó correctamente. Inicia sesión con tu usuario y contraseña.';
+              }
+            });
+          },
+          error: (error: HttpErrorResponse) => {
+            this.loading = false;
+            this.errorMessage = this.getErrorMessage(
+              error,
+              'No fue posible crear la cuenta. Verifica los datos e inténtalo de nuevo.'
+            );
+          }
+        });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.loading = false;
+        const msg = this.getErrorMessage(error, 'El código es inválido o ha expirado.');
+        this.errorMessage = `${msg} Puedes reenviar el código e intentarlo de nuevo.`;
+      }
+    });
+  }
+
+  private startCodeTimer(): void {
+    this.clearCodeTimer();
+    this.codeRemainingSeconds = this.codeExpirySeconds;
+    this.codeTimer = setInterval(() => {
+      this.codeRemainingSeconds -= 1;
+      if (this.codeRemainingSeconds <= 0) {
+        this.codeRemainingSeconds = 0;
+        this.clearCodeTimer();
+        this.verificationCode = '';
+        this.errorMessage = 'El tiempo para usar este código terminó. Solicita un nuevo código.';
+        this.successMessage = '';
+      }
+    }, 1000);
+  }
+
+  private clearCodeTimer(): void {
+    if (this.codeTimer) {
+      clearInterval(this.codeTimer);
+      this.codeTimer = null;
+    }
   }
 
   private navigateAfterLogin(): void {
@@ -133,76 +280,4 @@ export class LoginComponent {
 
     return fallback;
   }
-
-  verificationCode = '';
-
-  emailVerified = false;
-
-  sendVerificationCode(): void {
-
-    console.log('sendVerificationCode llamado, email:', this.email);
-
-    if (!this.email) {
-
-      this.errorMessage =
-        'Debe ingresar un correo electrónico';
-
-      return;
-    }
-
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    this.authService
-      .sendVerificationCode(this.email)
-      .subscribe({
-        next: () => {
-          console.log('sendVerificationCode: next');
-          this.successMessage =
-            'Código enviado correctamente al correo';
-
-        },
-        error: (error: HttpErrorResponse) => {
-          console.log('sendVerificationCode: error', error.status, error.error);
-          this.errorMessage = this.getErrorMessage(
-            error,
-            'No fue posible enviar el código'
-          );
-
-        }
-      });
-  }
-
-  verifyCode(): void {  
-
-    if (!this.email || !this.verificationCode) {
-      this.errorMessage =
-        'Ingrese el correo y el código de verificación';
-      return;
-    }
-
-    this.authService
-      .verifyCode(this.email, this.verificationCode.trim())
-      .subscribe({
-        next: () => {
-
-          this.emailVerified = true;
-
-          this.successMessage =
-            'Correo verificado correctamente';
-
-          this.errorMessage = '';
-
-        },
-        error: (error: HttpErrorResponse) => {
-
-          this.errorMessage = this.getErrorMessage(
-            error,
-            'El código es inválido o ha expirado'
-          );
-
-        }
-      });
-  }
-
 }
