@@ -1,6 +1,6 @@
 export interface Activity {
 
-  id: number;
+  id?: number;
 
   title: string;
 
@@ -16,8 +16,8 @@ export interface Activity {
 
   location: string;
 
-  dependencyId: number;
+  agenda: string;
 
-  responsibleEmployeeId: number;
+  responsable: string;
 
 }

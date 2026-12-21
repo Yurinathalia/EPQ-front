@@ -1,52 +1,223 @@
-<section class="page"><h1>Crear o editar actividad</h1><form><label>Nombre<input name="name" type="text"></label><label>Tipo<select name="type"><option>Capacitación</option><option>Jornada</option><option>Evento</option><option>Reunión</option></select></label><label>Fecha<input name="date" type="date"></label><label>Descripción<textarea name="description"></textarea></label><button type="button">Guardar</button></form></section>
-<div class="page-container">
+<section class="activity-form-page">
 
-  <h1 class="page-title">
+  <div class="form-header">
 
-    Nueva actividad
+    <div>
 
-  </h1>
+      <h1>
+        {{ isEditMode ? 'Editar actividad' : 'Nueva actividad' }}
+      </h1>
 
-  <div class="form-card">
+      <p>
+        Completa la información de la actividad.
+      </p>
 
-    <input
-      type="text"
-      placeholder="Título"
-      [(ngModel)]="form.title">
-
-    <textarea
-      placeholder="Descripción"
-      [(ngModel)]="form.description"></textarea>
-
-    <select
-      [(ngModel)]="form.activityType">
-
-      <option value="TRAINING">
-        Capacitación
-      </option>
-
-      <option value="MEETING">
-        Reunión
-      </option>
-
-      <option value="EVENT">
-        Evento
-      </option>
-
-      <option value="CAMPAIGN">
-        Campaña
-      </option>
-
-    </select>
+    </div>
 
     <button
-      class="btn btn-primary"
-      (click)="save()">
+      type="button"
+      class="btn-secondary"
+      routerLink="/activities">
 
-      Guardar actividad
+      Volver
 
     </button>
 
   </div>
 
-</div>
+
+  <form
+    class="form-card"
+    #activityForm="ngForm"
+    (ngSubmit)="save()">
+
+    <h2>Información general</h2>
+
+
+    <div class="form-grid">
+
+      <div class="form-group full-width">
+
+        <label for="title">Título de la actividad *</label>
+
+        <input
+          id="title"
+          type="text"
+          name="title"
+          [(ngModel)]="form.title"
+          placeholder="Ej: Capacitación de seguridad laboral"
+          required
+          maxlength="150">
+
+      </div>
+
+
+      <div class="form-group full-width">
+
+        <label for="description">Descripción</label>
+
+        <textarea
+          id="description"
+          name="description"
+          [(ngModel)]="form.description"
+          rows="4"
+          placeholder="Describe la actividad...">
+        </textarea>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="activityType">Tipo de actividad *</label>
+
+        <select
+          id="activityType"
+          name="activityType"
+          [(ngModel)]="form.activityType"
+          required>
+
+          <option value="">Seleccionar</option>
+
+          <option value="TRAINING">Capacitación</option>
+          <option value="MEETING">Reunión</option>
+          <option value="WORKDAY">Jornada</option>
+          <option value="INVITATION">Invitación</option>
+          <option value="CAMPAIGN">Campaña</option>
+          <option value="EVENT">Evento</option>
+          <option value="COMMITTEE">Comité</option>
+          <option value="CELEBRATION">Celebración</option>
+          <option value="OTHER">Otra</option>
+
+        </select>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="status">Estado *</label>
+
+        <select
+          id="status"
+          name="status"
+          [(ngModel)]="form.status"
+          required>
+
+          <option value="PLANNED">Programada</option>
+          <option value="IN_PROGRESS">En curso</option>
+          <option value="COMPLETED">Finalizada</option>
+          <option value="CANCELLED">Cancelada</option>
+
+        </select>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="startAt">Fecha y hora de inicio *</label>
+
+        <input
+          id="startAt"
+          type="datetime-local"
+          name="startAt"
+          [(ngModel)]="form.startAt"
+          required>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="endAt">Fecha y hora de finalización *</label>
+
+        <input
+          id="endAt"
+          type="datetime-local"
+          name="endAt"
+          [(ngModel)]="form.endAt"
+          required>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="location">Lugar o ubicación</label>
+
+        <input
+          id="location"
+          type="text"
+          name="location"
+          [(ngModel)]="form.location"
+          placeholder="Ej: Auditorio EPQ">
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="responsable">Responsable</label>
+
+        <input
+          id="responsable"
+          type="text"
+          name="responsable"
+          [(ngModel)]="form.responsable"
+          placeholder="Persona responsable">
+
+      </div>
+
+
+      <div class="form-group full-width">
+
+        <label for="agenda">Agenda</label>
+
+        <textarea
+          id="agenda"
+          name="agenda"
+          [(ngModel)]="form.agenda"
+          rows="5"
+          placeholder="Escribe los temas o actividades programadas...">
+        </textarea>
+
+      </div>
+
+    </div>
+
+
+    <p *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </p>
+
+
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        routerLink="/activities">
+
+        Cancelar
+
+      </button>
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="saving || activityForm.invalid">
+
+        {{
+          saving
+            ? 'Guardando...'
+            : (isEditMode ? 'Guardar cambios' : 'Guardar actividad')
+        }}
+
+      </button>
+
+    </div>
+
+  </form>
+
+</section>

@@ -101,18 +101,5 @@
     </ng-container>
   </div>
 
-  <!-- Fallback: allow picking a parent when none was passed via query param -->
-  <section class="parent-picker" *ngIf="!loadingDependencies && !dependencyLoadError && !selectedParentId && !selectedRootDependency && parentDependencies.length > 0">
-    <p class="subtitle">Selecciona una dependencia principal para ver su mapa.</p>
-    <div class="parent-grid">
-      <button
-        type="button"
-        class="parent-card"
-        *ngFor="let parent of parentDependencies"
-        (click)="selectParent(parent)">
-        <h3>{{ parent.name }}</h3>
-        <span>Ver mapa</span>
-      </button>
-    </div>
-  </section>
+
 </section>

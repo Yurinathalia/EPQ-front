@@ -1,21 +1,309 @@
-.filters {
+﻿.act-page { min-height: 100%; }
 
-  display: flex;
-
-  gap: 15px;
-
-  margin-bottom: 20px;
-
+@keyframes shimmer {
+  0%   { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes aurora {
+  0%   { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-.filters input {
+// ── Hero header ──────────────────────────────────────────────
+.act-header {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 36px 36px 32px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 8% 20%, rgba(56,189,248,.20), transparent 40%),
+    radial-gradient(circle at 92% 80%, rgba(139,92,246,.22), transparent 42%),
+    linear-gradient(135deg, #020617 0%, #0f172a 35%, #172554 65%, #1e40af 100%);
+  color: #fff;
+  box-shadow: 0 20px 50px rgba(2,6,23,.35), inset 0 1px 0 rgba(255,255,255,.07);
+  animation: cardEnter .6s cubic-bezier(.2,.8,.2,1) both;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc, #22d3ee, #38bdf8);
+    background-size: 200% 100%;
+    animation: aurora 5s linear infinite;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    right: -60px; top: -80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99,102,241,.18), transparent 70%);
+    pointer-events: none;
+  }
+}
+.act-eyebrow {
+  position: relative; z-index: 1;
+  margin: 0 0 8px;
+  font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(255,255,255,.45);
+}
+.act-title {
+  position: relative; z-index: 1;
+  margin: 0 0 8px;
+  font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800;
+  background: linear-gradient(90deg, #fff 0%, #93c5fd 40%, #fff 80%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 5s linear infinite;
+}
+.act-subtitle {
+  position: relative; z-index: 1;
+  margin: 0; color: rgba(255,255,255,.55); font-size: 0.9rem;
+}
 
-  flex: 1;
 
-  padding: 10px;
+// ── Filters ──────────────────────────────────────────────────
+.act-filters {
+  display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 22px 26px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.08);
+  background:
+    radial-gradient(circle at 10% 50%, rgba(56,189,248,.10), transparent 50%),
+    linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  box-shadow: 0 8px 28px rgba(2,6,23,.25);
+  position: relative; overflow: hidden;
+  &::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc, #22d3ee, #38bdf8);
+    background-size: 200% 100%;
+    animation: aurora 5s linear infinite;
+  }
+}
+.act-filter-group {
+  display: flex; flex-direction: column; gap: 6px;
+  flex: 1; min-width: 160px;
+  label {
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: rgba(255,255,255,.55);
+  }
+  input, select {
+    padding: 11px 14px; border-radius: 12px;
+    border: 1.5px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.08);
+    color: #fff; font: inherit; font-size: 0.88rem;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    option { background: #0f172a; color: #fff; }
+    &:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56,189,248,.18);
+      background: rgba(255,255,255,.12);
+    }
+  }
+}
+.act-count-pill {
+  display: inline-flex; align-items: center;
+  padding: 10px 20px; border-radius: 999px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  color: #fff; font-size: 0.82rem; font-weight: 700;
+  white-space: nowrap; align-self: flex-end;
+  backdrop-filter: blur(4px);
+}
 
-  border-radius: 10px;
+// ── Messages ─────────────────────────────────────────────────
+.act-msg   { color: #94a3b8; padding: 36px; text-align: center; font-size: 0.9rem; }
+.act-error { color: #fca5a5; padding: 12px; font-size: 0.9rem; }
 
-  border: 1px solid #cbd5e1;
+// ── Table card ───────────────────────────────────────────────
+.act-table-card {
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,.08);
+  overflow: hidden;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  box-shadow: 0 8px 32px rgba(2,6,23,.30);
+  animation: cardEnter .7s .1s cubic-bezier(.2,.8,.2,1) both;
+}
+.act-table-header {
+  padding: 20px 26px 18px;
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 5% 50%, rgba(56,189,248,.12), transparent 50%),
+    radial-gradient(circle at 95% 50%, rgba(139,92,246,.12), transparent 50%),
+    linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e3a8a 100%);
+  &::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc, #22d3ee, #38bdf8);
+    background-size: 200% 100%;
+    animation: aurora 5s linear infinite;
+  }
+}
+.act-table-title {
+  margin: 0; font-size: 1rem; font-weight: 700; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+  &::before {
+    content: '';
+    display: inline-block; width: 4px; height: 20px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #38bdf8, #818cf8);
+    flex-shrink: 0;
+  }
+}
+.act-table-wrap { overflow-x: auto; }
 
+table {
+  width: 100%; border-collapse: collapse; min-width: 820px;
+  th {
+    padding: 13px 15px; text-align: left;
+    background: rgba(255,255,255,.05);
+    color: #93c5fd;
+    font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  td {
+    padding: 14px 15px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    font-size: 0.87rem; color: rgba(255,255,255,.75);
+    vertical-align: middle; transition: background .15s;
+  }
+  tr:hover td { background: rgba(255,255,255,.06); }
+}
+.act-td-title { font-weight: 700; color: #fff !important; }
+
+// ── Badges ───────────────────────────────────────────────────
+.act-badge {
+  display: inline-block; padding: 4px 12px;
+  border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  white-space: nowrap;
+  &.planned     { background: rgba(59,130,246,.25); color: #93c5fd; border: 1px solid rgba(59,130,246,.4); }
+  &.in-progress { background: rgba(245,158,11,.2);  color: #fde68a; border: 1px solid rgba(245,158,11,.4); }
+  &.completed   { background: rgba(34,197,94,.2);   color: #86efac; border: 1px solid rgba(34,197,94,.4); }
+  &.cancelled   { background: rgba(239,68,68,.2);   color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+}
+
+// ── Actions ──────────────────────────────────────────────────
+.act-actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+.act-btn {
+  border: none; border-radius: 9px; padding: 7px 14px;
+  font: inherit; font-size: 0.74rem; font-weight: 700;
+  cursor: pointer; transition: transform .15s, box-shadow .15s;
+  &:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+  &:disabled { opacity: .35; cursor: not-allowed; transform: none; box-shadow: none; }
+}
+.act-btn--view   { background: rgba(59,130,246,.25); color: #93c5fd; }
+.act-btn--edit   { background: rgba(245,158,11,.2);  color: #fde68a; }
+.act-btn--delete { background: rgba(239,68,68,.2);   color: #fca5a5; }
+
+.act-empty { padding: 36px; text-align: center; color: rgba(255,255,255,.35); font-size: 0.9rem; }
+
+@media (max-width: 700px) {
+  .act-header  { flex-direction: column; align-items: flex-start; }
+  .act-filters { flex-direction: column; }
+}
+// ── Search wrap ──────────────────────────────────────────────
+.act-search-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  input {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    font: inherit;
+    font-size: 0.88rem;
+    transition: border-color .2s, box-shadow .2s;
+    option { background: #0f172a; }
+    &:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56,189,248,.18);
+      background: rgba(255,255,255,.12);
+    }
+    &::placeholder { color: rgba(255,255,255,.35); }
+  }
+}
+
+.act-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #38bdf8, #3b82f6);
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(56,189,248,.35);
+  transition: transform .18s, box-shadow .18s;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(56,189,248,.45);
+  }
+}
+
+.act-btn-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #38bdf8, #3b82f6);
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(56,189,248,.35);
+  white-space: nowrap;
+  align-self: flex-end;
+  transition: transform .2s, box-shadow .2s;
+  text-decoration: none;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(56,189,248,.45);
+  }
+}
+
+.act-header .act-btn-new {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+}
+
+.act-filters .act-search-btn {
+  align-self: flex-end;
+  justify-content: center;
+  min-height: 44px;
+}
+
+/* La fila vacía se ve blanca y el texto no se lee */
+.act-table-card td {
+  background-color: transparent;
 }

@@ -67,7 +67,8 @@ export class AppComponent {
     );
   }
 
-  toggleDependencies(): void {
+  toggleDependencies(event?: MouseEvent): void {
+    event?.stopPropagation();
     this.showDependencies = !this.showDependencies;
   }
 

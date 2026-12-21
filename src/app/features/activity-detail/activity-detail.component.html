@@ -1,1 +1,130 @@
-<section class="page"><h1>Detalle de la actividad</h1><h2>Información</h2><p>Nombre, tipo, fecha, estado y descripción.</p><h2>Archivos adjuntos</h2><p>Los archivos adjuntos aparecerán aquí.</p></section>
+<section class="activity-detail-page">
+
+  <div class="detail-header">
+
+    <div>
+
+      <h1>Detalle de la actividad</h1>
+
+      <p>
+        Consulta la información registrada.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-secondary"
+      routerLink="/activities">
+
+      Volver
+
+    </button>
+
+  </div>
+
+
+  <p *ngIf="loading" class="message">
+    Cargando información...
+  </p>
+
+
+  <p *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </p>
+
+
+  <div class="detail-card" *ngIf="activity && !loading">
+
+    <div class="detail-title">
+
+      <h2>{{ activity.title }}</h2>
+
+      <span>
+        {{ getStatusLabel(activity.status) }}
+      </span>
+
+    </div>
+
+
+    <div class="detail-grid">
+
+      <div>
+        <label>Tipo de actividad</label>
+        <p>{{ getActivityTypeLabel(activity.activityType) }}</p>
+      </div>
+
+      <div>
+        <label>Responsable</label>
+        <p>{{ activity.responsable || 'Sin asignar' }}</p>
+      </div>
+
+      <div>
+        <label>Fecha de inicio</label>
+        <p>{{ activity.startAt | date:'dd/MM/yyyy HH:mm' }}</p>
+      </div>
+
+      <div>
+        <label>Fecha de finalización</label>
+        <p>{{ activity.endAt | date:'dd/MM/yyyy HH:mm' }}</p>
+      </div>
+
+      <div>
+        <label>Ubicación</label>
+        <p>{{ activity.location || 'Sin definir' }}</p>
+      </div>
+
+    </div>
+
+
+    <div class="detail-section">
+
+      <h3>Descripción</h3>
+
+      <p>
+        {{ activity.description || 'Sin descripción' }}
+      </p>
+
+    </div>
+
+
+    <div class="detail-section">
+
+      <h3>Agenda</h3>
+
+      <p>
+        {{ activity.agenda || 'Sin agenda registrada' }}
+      </p>
+
+    </div>
+
+
+    <div class="detail-actions">
+
+      <button
+        type="button"
+        class="btn-primary"
+        [routerLink]="['/activity-form', activity.id]">
+
+        Editar actividad
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <div class="detail-card attachments-card">
+
+    <h3>Archivos adjuntos</h3>
+
+    <p class="attachments-info">
+      Aquí se mostrarán los documentos y fotografías
+      asociados con esta actividad cuando habilitemos
+      el almacenamiento de archivos en el backend.
+    </p>
+
+  </div>
+
+</section>

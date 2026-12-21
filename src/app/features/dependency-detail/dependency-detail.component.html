@@ -1,53 +1,80 @@
-﻿<div class="page-container">
-  <button type="button" class="back-btn" (click)="goBack()">&larr; Volver a dependencias</button>
+<div class="page-container">
 
-  <p *ngIf="loading" role="status">Cargando dependencia...</p>
-  <p *ngIf="error" class="employee-error" role="alert">{{ error }}</p>
+  <button type="button" class="back-btn" (click)="goBack()">
+    <span class="back-arrow">←</span> Volver a dependencias
+  </button>
+
+  <p *ngIf="loading" class="status-msg" role="status">Cargando dependencia...</p>
+  <p *ngIf="error" class="status-error" role="alert">{{ error }}</p>
 
   <ng-container *ngIf="!loading && !error && dependency">
-    <section class="detail-header card">
-      <p class="eyebrow" *ngIf="parentName">{{ parentName }}</p>
-      <h1>{{ dependency.name }}</h1>
-      <p *ngIf="dependency.description">{{ dependency.description }}</p>
-      <div class="detail-info">
-        <div>
-          <strong>Empleados</strong>
-          <span>{{ employees.length }}</span>
-        </div>
-        <div>
-          <strong>Estado</strong>
-          <span>{{ dependency.active === false ? 'Inactiva' : 'Activa' }}</span>
+
+    <!-- Hero card -->
+    <div class="dep-hero">
+      <div class="dep-hero__glow"></div>
+      <div class="dep-hero__content">
+        <p class="dep-hero__eyebrow" *ngIf="parentName">
+          <span class="eyebrow-dot"></span>{{ parentName }}
+        </p>
+        <h1 class="dep-hero__title">{{ dependency.name }}</h1>
+        <p class="dep-hero__desc" *ngIf="dependency.description">{{ dependency.description }}</p>
+
+        <div class="dep-hero__stats">
+          <div class="stat-pill">
+            <span class="stat-pill__icon">👥</span>
+            <div>
+              <span class="stat-pill__value">{{ employees.length }}</span>
+              <span class="stat-pill__label">Empleados</span>
+            </div>
+          </div>
+          <div class="stat-pill stat-pill--status"
+               [class.stat-pill--active]="dependency.active !== false"
+               [class.stat-pill--inactive]="dependency.active === false">
+            <span class="stat-pill__icon">{{ dependency.active !== false ? '✅' : '⛔' }}</span>
+            <div>
+              <span class="stat-pill__value">{{ dependency.active === false ? 'Inactiva' : 'Activa' }}</span>
+              <span class="stat-pill__label">Estado</span>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section class="card">
-      <h2>Empleados en esta subdependencia</h2>
+    <!-- Employees section -->
+    <div class="emp-section">
+      <div class="emp-section__header">
+        <h2 class="emp-section__title">
+          <span class="title-bar"></span>
+          Empleados en esta subdependencia
+        </h2>
+      </div>
 
       <p *ngIf="employees.length === 0" class="no-employees">
         No hay empleados registrados en esta subdependencia.
       </p>
 
-      <table *ngIf="employees.length > 0" class="employees-table">
-        <thead>
-          <tr>
-            <th>Documento</th>
-            <th>Nombre completo</th>
-            <th>Cargo</th>
-            <th>Correo</th>
-            <th>Teléfono</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let employee of employees">
-            <td>{{ employee.documentNumber || '—' }}</td>
-            <td>{{ getEmployeeName(employee) || 'Nombre no registrado' }}</td>
-            <td>{{ employee.jobTitle || 'Cargo no registrado' }}</td>
-            <td>{{ employee.institutionalEmail || employee.personalEmail || '—' }}</td>
-            <td>{{ employee.phone || '—' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+      <div *ngIf="employees.length > 0" class="emp-grid">
+        <div class="emp-card" *ngFor="let employee of employees">
+          <div class="emp-card__avatar">
+            <img *ngIf="employee.photoUrl" [src]="employee.photoUrl" [alt]="getEmployeeName(employee)" />
+            <span *ngIf="!employee.photoUrl" class="emp-card__initials">
+              {{ getEmployeeName(employee) | slice:0:1 }}
+            </span>
+          </div>
+          <div class="emp-card__info">
+            <p class="emp-card__name">{{ getEmployeeName(employee) || 'Nombre no registrado' }}</p>
+            <p class="emp-card__job">{{ employee.jobTitle || 'Cargo no registrado' }}</p>
+            <div class="emp-card__meta">
+              <span *ngIf="employee.documentNumber" class="meta-chip">🪪 {{ employee.documentNumber }}</span>
+              <span *ngIf="employee.institutionalEmail || employee.personalEmail" class="meta-chip">
+                ✉️ {{ employee.institutionalEmail || employee.personalEmail }}
+              </span>
+              <span *ngIf="employee.phone" class="meta-chip">📞 {{ employee.phone }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </ng-container>
 </div>

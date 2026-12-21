@@ -210,11 +210,15 @@ export class DependenciesComponent {
   }
 
   private toNode(dep: Dependency): MindNode {
+    const isTalentoHumano =
+      this.normalizeName(dep.name) === this.normalizeName('OFICINA TALENTO HUMANO');
+    const isDisciplinario =
+      this.normalizeName(dep.name) === this.normalizeName('CONTROL INTERNO DISCIPLINARIO');
     return {
       id: dep.id,
       name: dep.name,
       dependency: dep,
-      hasChildren: this.getChildren(dep).length > 0,
+      hasChildren: !isTalentoHumano && !isDisciplinario && this.getChildren(dep).length > 0,
       expanded: false,
       children: [],
       loadingChildren: false,
@@ -237,9 +241,13 @@ export class DependenciesComponent {
     const isDisciplinario =
       this.normalizeName(dep.name) === this.normalizeName('CONTROL INTERNO DISCIPLINARIO');
 
+    const isTalentoHumano =
+      this.normalizeName(dep.name) === this.normalizeName('OFICINA TALENTO HUMANO');
+
     return (this.childrenByParent.get(dep.id) || [])
       .filter(child => !blocked.has(child.id))
-      .filter(child => !(isDisciplinario && this.normalizeName(child.name) === 'laboratorio'))
+      .filter(child => !isDisciplinario)
+      .filter(child => !isTalentoHumano)
       .slice()
       .sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }

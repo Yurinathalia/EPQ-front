@@ -1,0 +1,152 @@
+.activity-form-page {
+  padding: 30px;
+  background: #f4f7fc;
+  min-height: 100%;
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+
+  h1 {
+    color: #173b70;
+    font-size: 28px;
+    margin: 0 0 8px;
+  }
+
+  p {
+    color: #718096;
+    margin: 0;
+  }
+}
+
+.form-card {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0, 42, 99, 0.06);
+
+  h2 {
+    color: #173b70;
+    font-size: 19px;
+    margin-bottom: 25px;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  label {
+    color: #29466b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea {
+    padding: 13px;
+    border: 1px solid #dbe4ef;
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+    background: #fff;
+    color: #334155;
+    min-width: 0;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: #1769c2;
+    box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.1);
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.btn-primary,
+.btn-secondary {
+  padding: 12px 22px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+  border: none;
+}
+
+.btn-primary {
+  background: #1769c2;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #104f98;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #eaf0f8;
+  color: #29466b;
+}
+
+.error-message {
+  margin-top: 18px;
+  color: #c53030;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+
+  .activity-form-page {
+    padding: 15px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card {
+    padding: 20px;
+  }
+
+  .form-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .form-actions {
+    flex-wrap: wrap;
+  }
+
+}

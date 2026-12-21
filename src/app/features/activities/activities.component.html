@@ -1,104 +1,102 @@
-<section class="page"><h1>Actividades</h1><p>Capacitaciones, jornadas, eventos y reuniones.</p><table><thead><tr><th>Actividad</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead><tbody><tr><td colspan="5">No hay actividades para mostrar.</td></tr></tbody></table></section>
-<div class="page-container">
+﻿<section class="act-page">
 
-  <h1 class="page-title">
-
-    Actividades
-
-  </h1>
-
-  <p class="page-subtitle">
-
-    Capacitaciones, reuniones,
-    eventos y campañas
-
-  </p>
-
-  <div class="filters">
-
-    <input
-      type="text"
-      placeholder="Buscar actividad"
-      [(ngModel)]="searchTerm"
-      (input)="filterActivities()">
-
-    <button
-      class="btn btn-primary"
-      routerLink="/activity-form">
-
-      Nueva actividad
-
-    </button>
-
+  <div class="act-header">
+    <div>
+      <p class="act-eyebrow">Gestión</p>
+      <h1 class="act-title">Actividades</h1>
+      <p class="act-subtitle">Capacitaciones, reuniones, campañas y eventos de EPQ.</p>
+    </div>
+    <button type="button" class="act-btn-new" routerLink="/activity-form">+ Nueva actividad</button>
   </div>
 
-  <table *ngIf="!loading">
+  <div class="act-filters">
+    <div class="act-filter-group act-filter-group--search">
+      <label>Buscar actividad</label>
+      <div class="act-search-wrap">
+        <input type="text" placeholder="Buscar por nombre..." [(ngModel)]="searchTerm" (input)="filterActivities()" />
+      </div>
+    </div>
+    <div class="act-filter-group">
+      <label>Tipo de actividad</label>
+      <select [(ngModel)]="selectedType" (change)="filterActivities()">
+        <option value="">Todos</option>
+        <option value="TRAINING">Capacitaciones</option>
+        <option value="MEETING">Reuniones</option>
+        <option value="WORKDAY">Jornadas</option>
+        <option value="INVITATION">Invitaciones</option>
+        <option value="CAMPAIGN">Campañas</option>
+        <option value="EVENT">Eventos</option>
+        <option value="COMMITTEE">Comités</option>
+        <option value="CELEBRATION">Celebraciones</option>
+        <option value="OTHER">Otras</option>
+      </select>
+    </div>
+    <div class="act-filter-group">
+      <label>Estado</label>
+      <select [(ngModel)]="selectedStatus" (change)="filterActivities()">
+        <option value="">Todos</option>
+        <option value="PLANNED">Programada</option>
+        <option value="IN_PROGRESS">En curso</option>
+        <option value="COMPLETED">Finalizada</option>
+        <option value="CANCELLED">Cancelada</option>
+      </select>
+    </div>
+    <div class="act-count-pill">{{ filteredActivities.length }} registros</div>
+    <button type="button" class="act-search-btn" (click)="filterActivities()">🔍 Buscar</button>
+  </div>
 
-    <thead>
+  <p *ngIf="loading" class="act-msg">Cargando actividades...</p>
+  <p *ngIf="errorMessage" class="act-error">{{ errorMessage }}</p>
 
-      <tr>
+  <div class="act-table-card" *ngIf="!loading">
+    <div class="act-table-header">
+      <h2 class="act-table-title">Listado de actividades</h2>
+    </div>
+    <div class="act-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Actividad</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Ubicación</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let activity of filteredActivities">
+            <td class="act-td-title">{{ activity.title }}</td>
+            <td>{{ getActivityTypeLabel(activity.activityType) }}</td>
+            <td>
+              <span class="act-badge" [ngClass]="getStatusClass(activity.status)">
+                {{ getStatusLabel(activity.status) }}
+              </span>
+            </td>
+            <td>{{ activity.startAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ activity.endAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ activity.location || '—' }}</td>
+            <td>
+              <div class="act-actions">
+                <button type="button" class="act-btn act-btn--view"
+                  [routerLink]="['/activity-detail', activity.id]"
+                  [disabled]="activity.id == null">Ver</button>
+                <button type="button" class="act-btn act-btn--edit"
+                  [routerLink]="['/activity-form', activity.id]"
+                  [disabled]="activity.id == null">Editar</button>
+                <button type="button" class="act-btn act-btn--delete"
+                  [disabled]="activity.id == null"
+                  (click)="deleteActivity(activity)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredActivities.length === 0">
+            <td colspan="7" class="act-empty">No hay actividades para mostrar.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-        <th>Título</th>
-
-        <th>Tipo</th>
-
-        <th>Estado</th>
-
-        <th>Inicio</th>
-
-        <th>Fin</th>
-
-        <th>Ubicación</th>
-
-      </tr>
-
-    </thead>
-
-    <tbody>
-
-      <tr
-        *ngFor="let activity of filteredActivities">
-
-        <td>
-
-          {{ activity.title }}
-
-        </td>
-
-        <td>
-
-          {{ getActivityTypeLabel(activity.activityType) }}
-
-        </td>
-
-        <td>
-
-          {{ getStatusLabel(activity.status) }}
-
-        </td>
-
-        <td>
-
-          {{ activity.startAt }}
-
-        </td>
-
-        <td>
-
-          {{ activity.endAt }}
-
-        </td>
-
-        <td>
-
-          {{ activity.location }}
-
-        </td>
-
-      </tr>
-
-    </tbody>
-
-  </table>
-
-</div>
+</section>

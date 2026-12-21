@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 
 import { Activity } from '../../core/models/activity.model';
+
 import { ActivityService } from '../../core/services/activity.service';
+
 
 @Component({
   selector: 'app-activities',
@@ -19,126 +21,194 @@ export class ActivitiesComponent implements OnInit {
 
   searchTerm = '';
 
+  selectedType = '';
+
+  selectedStatus = '';
+
+  errorMessage = '';
+
+
   constructor(
     private activityService: ActivityService
   ) {}
+
 
   ngOnInit(): void {
     this.loadActivities();
   }
 
+
   loadActivities(): void {
 
     this.loading = true;
 
-    this.activityService
-      .getAll()
-      .subscribe({
+    this.errorMessage = '';
 
-        next: (response) => {
+    this.activityService.getAll().subscribe({
 
-          this.activities = response;
+      next: (response) => {
 
-          this.filteredActivities = response;
+        this.activities = response;
 
-          this.loading = false;
+        this.filterActivities();
 
-        },
+        this.loading = false;
 
-        error: (error) => {
+      },
 
-          console.error(error);
+      error: (error) => {
 
-          this.loading = false;
+        console.error(
+          'Error al cargar actividades:',
+          error
+        );
 
-        }
+        this.errorMessage =
+          'No fue posible cargar las actividades.';
 
-      });
+        this.loading = false;
+
+      }
+
+    });
 
   }
+
 
   filterActivities(): void {
 
-    const value = this.searchTerm
+    const search = this.searchTerm
       .toLowerCase()
       .trim();
 
-    this.filteredActivities =
-      this.activities.filter(activity =>
+    this.filteredActivities = this.activities.filter(
+      activity => {
 
-        activity.title
-          ?.toLowerCase()
-          .includes(value)
+        const matchesSearch =
+          (activity.title || '')
+            .toLowerCase()
+            .includes(search);
 
-      );
+        const matchesType =
+          !this.selectedType ||
+          activity.activityType === this.selectedType;
+
+        const matchesStatus =
+          !this.selectedStatus ||
+          activity.status === this.selectedStatus;
+
+        return (
+          matchesSearch &&
+          matchesType &&
+          matchesStatus
+        );
+
+      }
+    );
 
   }
 
-  getActivityTypeLabel(type: string | null | undefined): string {
+
+  deleteActivity(activity: Activity): void {
+
+    if (activity.id == null) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `¿Deseas eliminar la actividad "${activity.title}"?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.activityService.delete(activity.id).subscribe({
+
+      next: () => {
+
+        this.loadActivities();
+
+      },
+
+      error: (error) => {
+
+        console.error(error);
+
+        this.errorMessage =
+          'No fue posible eliminar la actividad.';
+
+      }
+
+    });
+
+  }
+
+
+  getActivityTypeLabel(
+    type: string | null | undefined
+  ): string {
+
     const labels: Record<string, string> = {
+
       TRAINING: 'Capacitación',
-      CAPACITATION: 'Capacitación',
-      CAPACITACION: 'Capacitación',
-      CAPACITACIÓN: 'Capacitación',
       MEETING: 'Reunión',
-      REUNION: 'Reunión',
-      REUNIÓN: 'Reunión',
-      EVENT: 'Evento',
-      CAMPAIGN: 'Campaña',
-      CAMPANA: 'Campaña',
       WORKDAY: 'Jornada',
-      JORNADA: 'Jornada',
-      ABSENCE: 'Ausencia',
-      VACATION: 'Vacaciones',
-      PERMISSION: 'Permiso',
-      OTHER: 'Otro'
+      INVITATION: 'Invitación',
+      CAMPAIGN: 'Campaña',
+      EVENT: 'Evento',
+      COMMITTEE: 'Comité',
+      CELEBRATION: 'Celebración',
+      OTHER: 'Otra'
+
     };
 
-    const key = type?.trim().toUpperCase().replace(/[\s-]+/g, '_') ?? '';
-    return labels[key] ?? 'Otro';
+    return labels[type || ''] || 'Otra';
+
   }
 
-  getStatusLabel(status: string | null | undefined): string {
+
+  getStatusLabel(
+    status: string | null | undefined
+  ): string {
+
     const labels: Record<string, string> = {
-      COMPLETED: 'Finalizada',
-      COMPLETE: 'Finalizada',
-      FINALIZADA: 'Finalizada',
-      FINALIZADO: 'Finalizada',
+
       PLANNED: 'Programada',
       SCHEDULED: 'Programada',
-      PROGRAMADA: 'Programada',
-      PROGRAMADO: 'Programada',
-      CANCELLED: 'Cancelada',
-      CANCELED: 'Cancelada',
-      CANCELADA: 'Cancelada',
-      CANCELADO: 'Cancelada',
-      PENDING: 'Pendiente',
-      PENDIENTE: 'Pendiente',
-      APPROVED: 'Aprobada',
-      APROBADA: 'Aprobada',
-      APROBADO: 'Aprobada',
-      REJECTED: 'Rechazada',
-      RECHAZADA: 'Rechazada',
-      RECHAZADO: 'Rechazada',
-      ACTIVE: 'Activa',
-      ACTIVA: 'Activa',
-      ACTIVO: 'Activo',
-      INACTIVE: 'Inactiva',
-      INACTIVA: 'Inactiva',
-      INACTIVO: 'Inactivo',
       IN_PROGRESS: 'En curso',
-      ONGOING: 'En curso',
-      EN_CURSO: 'En curso',
-      ON_HOLD: 'En espera',
-      POSTPONED: 'Aplazada',
-      IN_REVIEW: 'En revisión',
-      NOT_STARTED: 'Sin iniciar',
-      SENT: 'Enviada',
-      SIN_ESPECIFICAR: 'Sin especificar'
+      COMPLETED: 'Finalizada',
+      CANCELLED: 'Cancelada',
+      CANCELED: 'Cancelada'
+
     };
 
-    const key = status?.trim().toUpperCase().replace(/[\s-]+/g, '_') ?? '';
-    return labels[key] ?? 'Sin especificar';
+    return labels[status || ''] || 'Sin especificar';
+
+  }
+
+
+  getStatusClass(
+    status: string | null | undefined
+  ): string {
+
+    switch (status) {
+
+      case 'COMPLETED':
+        return 'completed';
+
+      case 'CANCELLED':
+      case 'CANCELED':
+        return 'cancelled';
+
+      case 'IN_PROGRESS':
+        return 'in-progress';
+
+      default:
+        return 'planned';
+
+    }
+
   }
 
 }

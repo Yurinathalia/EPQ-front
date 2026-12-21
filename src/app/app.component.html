@@ -6,6 +6,8 @@
     </div>
 
     <nav>
+      <p class="nav-section-label">Principal</p>
+
       <a routerLink="/dashboard" [class.active]="isNavigationActive('dashboard')">
         Panel principal
       </a>
@@ -20,10 +22,9 @@
       >
         <a
           class="dependency-link"
-          routerLink="/dependencies"
           [class.active]="isNavigationActive('dependencies')"
           [attr.aria-expanded]="showDependencies"
-          (click)="toggleDependencies()"
+          (click)="toggleDependencies($event)"
         >
           Dependencias
           <span class="arrow">▶</span>
@@ -74,6 +75,9 @@
         </div>
       </div>
 
+      <div class="nav-divider"></div>
+      <p class="nav-section-label">Gestión</p>
+
       <a routerLink="/activities" [class.active]="isNavigationActive('activities')">
         Actividades
       </a>
@@ -86,6 +90,9 @@
         Historial
       </a>
 
+      <div class="nav-divider"></div>
+      <p class="nav-section-label">Reportes</p>
+
       <a routerLink="/statistics" [class.active]="isNavigationActive('statistics')">
         Estadísticas
       </a>
@@ -93,6 +100,9 @@
       <a routerLink="/reports" [class.active]="isNavigationActive('reports')">
         Informes
       </a>
+
+      <div class="nav-divider"></div>
+      <p class="nav-section-label">Bienestar</p>
 
       <a routerLink="/birthdays" [class.active]="isNavigationActive('birthdays')">
         Cumpleaños
