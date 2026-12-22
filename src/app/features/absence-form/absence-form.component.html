@@ -1,142 +1,187 @@
 <div class="page-container">
-
-  <h1 class="page-title">
-
-    Registrar ausencia
-
-  </h1>
-
-  <p class="page-subtitle">
-
-    Registra vacaciones, permisos,
-    ausencias e incapacidades.
-
-  </p>
-
-  <div class="form-card">
-
-    <div class="form-group">
-
-      <label>
-
-        Empleado
-
-      </label>
-
-      <input
-        type="text"
-        placeholder="Buscar por documento, nombre o apellido"
-        [(ngModel)]="form.employeeSearch">
-
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Registrar ausencia</h1>
+      <p class="page-subtitle">Registra vacaciones, permisos, ausencias e incapacidades de forma rápida.</p>
     </div>
-
-    <div class="form-group">
-
-      <label>
-
-        Tipo
-
-      </label>
-
-      <select
-        [(ngModel)]="form.absenceType">
-
-        <option value="">
-          Selecciona...
-        </option>
-
-        <option value="SICK_LEAVE">
-          Incapacidad
-        </option>
-
-        <option value="VACATION">
-          Vacaciones
-        </option>
-
-        <option value="PERMISSION">
-          Permiso
-        </option>
-
-        <option value="ABSENCE">
-          Ausencia
-        </option>
-
-        <option value="OTHER">
-          Otro
-        </option>
-
-      </select>
-
-    </div>
-
-    <div class="row">
-
-      <div class="form-group">
-
-        <label>
-
-          Fecha de inicio
-
-        </label>
-
-        <input
-          type="date"
-          [(ngModel)]="form.startDate">
-
-      </div>
-
-      <div class="form-group">
-
-        <label>
-
-          Fecha de fin
-
-        </label>
-
-        <input
-          type="date"
-          [(ngModel)]="form.endDate">
-
-      </div>
-
-    </div>
-
-    <div class="form-group">
-
-      <label>
-
-        Código de referencia
-
-      </label>
-
-      <input
-        type="text"
-        [(ngModel)]="form.referenceCode">
-
-    </div>
-
-    <div class="form-group">
-
-      <label>
-
-        Observación
-
-      </label>
-
-      <textarea
-        rows="4"
-        [(ngModel)]="form.generalNote"></textarea>
-
-    </div>
-
-    <button
-      class="btn btn-primary"
-      (click)="save()">
-
-      Guardar
-
-    </button>
-
+    <button type="button" class="btn btn-secondary" (click)="goToAbsences()">Volver al listado</button>
   </div>
 
+  <div *ngIf="error" class="feedback error">{{ error }}</div>
+
+  <div class="success-overlay" *ngIf="saveSuccess" aria-live="polite">
+    <div class="success-toast">
+      <div class="success-icon-wrap">
+        <svg class="success-icon" viewBox="0 0 52 52" aria-hidden="true">
+          <circle class="success-icon-circle" cx="26" cy="26" r="24" fill="none" />
+          <path class="success-icon-check" fill="none" d="M14 27l8 8 16-18" />
+        </svg>
+      </div>
+      <p class="success-eyebrow">Registro exitoso</p>
+      <h2 class="success-title">Ausencia guardada</h2>
+      <p class="success-message">{{ success }}</p>
+      <div class="success-progress">
+        <span class="success-progress-bar"></span>
+      </div>
+      <p class="success-redirect">Te llevamos al listado...</p>
+    </div>
+  </div>
+
+  <div class="form-layout">
+    <section class="form-card">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Paso 1</p>
+          <h2 class="section-title">Empleado</h2>
+          <p class="section-help">Busca por documento o nombre y selecciónalo.</p>
+        </div>
+        <span class="step-badge" [class.done]="selectedEmployee">{{ selectedEmployee ? 'Seleccionado' : 'Pendiente' }}</span>
+      </div>
+
+      <div *ngIf="recentEmployees.length > 0 && !selectedEmployee" class="recent-block">
+        <p class="field-label">Recientes</p>
+        <div class="recent-list">
+          <button
+            type="button"
+            class="recent-chip"
+            *ngFor="let recent of recentEmployees"
+            (click)="selectRecent(recent)">
+            <span class="recent-name">{{ recent.fullName }}</span>
+            <span class="recent-doc">{{ recent.documentNumber }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group employee-search-group" *ngIf="!selectedEmployee">
+        <label for="employeeSearch">Buscar empleado</label>
+        <input
+          id="employeeSearch"
+          type="text"
+          placeholder="Escribe documento, nombre o apellido..."
+          [(ngModel)]="employeeQuery"
+          (ngModelChange)="onEmployeeQueryChange()"
+          (focus)="onEmployeeFocus()"
+          autocomplete="off">
+
+        <p class="input-hint" *ngIf="loadingEmployees">Cargando empleados...</p>
+
+        <div class="employee-results" *ngIf="showEmployeeResults">
+          <button
+            type="button"
+            class="employee-result"
+            *ngFor="let employee of employeeResults"
+            (click)="selectEmployee(employee)">
+            <span class="employee-result-main">
+              <strong>{{ employeeDisplayName(employee) }}</strong>
+              <span class="employee-result-doc">{{ employee.documentNumber }}</span>
+            </span>
+            <span class="employee-result-meta">{{ employeeDependency(employee) }}</span>
+          </button>
+
+          <div class="employee-empty" *ngIf="employeeQuery.trim() && employeeResults.length === 0 && !loadingEmployees">
+            No se encontró ningún empleado con “{{ employeeQuery }}”.
+          </div>
+        </div>
+      </div>
+
+      <div class="selected-employee" *ngIf="selectedEmployee">
+        <div class="selected-employee-avatar">{{ employeeDisplayName(selectedEmployee).charAt(0) || 'E' }}</div>
+        <div class="selected-employee-info">
+          <p class="selected-label">Empleado seleccionado</p>
+          <p class="selected-name">{{ employeeDisplayName(selectedEmployee) }}</p>
+          <p class="selected-meta">
+            <span>{{ selectedEmployee.documentNumber || 'Sin documento' }}</span>
+            <span class="meta-dot">•</span>
+            <span>{{ employeeDependency(selectedEmployee) }}</span>
+          </p>
+        </div>
+        <button type="button" class="btn-link" (click)="clearSelectedEmployee()">Cambiar</button>
+      </div>
+
+      <div class="history-block" *ngIf="selectedEmployee">
+        <div class="history-head">
+          <p class="field-label">Últimas ausencias registradas</p>
+          <span class="history-note">Ayuda a evitar duplicados</span>
+        </div>
+
+        <div *ngIf="loadingHistory" class="history-empty">Cargando historial...</div>
+
+        <div *ngIf="!loadingHistory && employeeHistory.length === 0" class="history-empty">
+          Este empleado no tiene ausencias registradas.
+        </div>
+
+        <div class="history-list" *ngIf="!loadingHistory && employeeHistory.length > 0">
+          <div class="history-item" *ngFor="let item of employeeHistory">
+            <span class="history-type">{{ getAbsenceTypeLabel(item.absenceType) }}</span>
+            <span class="history-dates">{{ item.startDate }} → {{ item.endDate }}</span>
+            <span class="history-days">{{ item.daysCount }} día(s)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Paso 2</p>
+          <h2 class="section-title">Detalle de la ausencia</h2>
+          <p class="section-help">Completa la información. Los días se calculan automáticamente.</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="absenceType">Tipo de novedad <span class="required">*</span></label>
+        <select id="absenceType" [(ngModel)]="form.absenceType">
+          <option value="">Selecciona un tipo...</option>
+          <option *ngFor="let type of absenceTypes" [value]="type.value">{{ type.label }}</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="startDate">Fecha de inicio <span class="required">*</span></label>
+          <input id="startDate" type="date" [(ngModel)]="form.startDate" (ngModelChange)="onStartDateChange()">
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">Fecha de fin <span class="required">*</span></label>
+          <input id="endDate" type="date" [(ngModel)]="form.endDate" [min]="form.startDate" (ngModelChange)="onEndDateChange()">
+        </div>
+      </div>
+
+      <div class="days-summary" [class.ready]="form.daysCount > 0">
+        <div>
+          <p class="days-label">Duración</p>
+          <p class="days-help">Calculada automáticamente según las fechas.</p>
+        </div>
+        <p class="days-value">{{ form.daysCount }} <span>día(s)</span></p>
+      </div>
+
+      <div class="form-group">
+        <label for="supportDocument">Documento soporte <span class="optional">(opcional)</span></label>
+        <input
+          id="supportDocument"
+          type="text"
+          placeholder="Ej: Incapacidad EPS #12345 / radicado"
+          [(ngModel)]="form.supportDocument">
+      </div>
+
+      <div class="form-group">
+        <label for="generalNote">Observación <span class="optional">(opcional)</span></label>
+        <textarea
+          id="generalNote"
+          rows="4"
+          placeholder="Añade una nota útil para el registro..."
+          [(ngModel)]="form.generalNote"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="goToAbsences()" [disabled]="saving || saveSuccess">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="save()" [disabled]="!canSave() || saveSuccess">
+          {{ saving ? 'Guardando...' : 'Guardar ausencia' }}
+        </button>
+      </div>
+      <p class="form-footnote" *ngIf="!selectedEmployee">Selecciona un empleado para poder guardar.</p>
+    </section>
+  </div>
 </div>

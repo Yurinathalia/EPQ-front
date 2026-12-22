@@ -1,87 +1,188 @@
 <div class="page-container">
-  <h1 class="page-title">Gestión de ausencias</h1>
-
-  <p class="page-subtitle">Incapacidades, vacaciones, permisos y ausencias</p>
-
-  <div class="filters">
-    <input
-      type="text"
-      placeholder="Buscar por nombre, apellido o documento"
-      [(ngModel)]="searchTerm"
-      (input)="filterAbsences()"
-    />
-
-    <select [(ngModel)]="selectedType" (change)="filterAbsences()">
-      <option value="ALL">Todos los tipos</option>
-
-      <option value="SICK_LEAVE">Incapacidad</option>
-
-      <option value="VACATION">Vacaciones</option>
-
-      <option value="PERMISSION">Permiso</option>
-
-      <option value="ABSENCE">Ausencia</option>
-
-      <option value="OTHER">Otro</option>
-    </select>
-
-    <button class="btn btn-primary" routerLink="/absence-form">Registrar ausencia</button>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Gestión de ausencias</h1>
+      <p class="page-subtitle">Incapacidades, vacaciones, permisos y ausencias del personal.</p>
+    </div>
+    <button class="btn btn-primary" routerLink="/absence-form">+ Registrar ausencia</button>
   </div>
 
-  <div *ngIf="loading">Cargando ausencias...</div>
+  <div class="summary-grid" *ngIf="!loading && !error">
+    <div class="summary-card tone-total">
+      <div class="summary-top">
+        <span class="summary-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6 3.75h9.2L19 7.55v12.7H6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="summary-label">Registros totales</span>
+      </div>
+      <p class="summary-value">{{ totalAbsences }}</p>
+      <p class="summary-foot">En el sistema</p>
+    </div>
 
-  <table *ngIf="!loading">
-    <thead>
-      <tr>
-        <th>Documento</th>
+    <div class="summary-card tone-sick">
+      <div class="summary-top">
+        <span class="summary-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.7"/></svg>
+        </span>
+        <span class="summary-label">Incapacidades</span>
+      </div>
+      <p class="summary-value">{{ totalIncapacidades }}</p>
+      <p class="summary-foot">Reportes médicos</p>
+    </div>
 
-        <th>Empleado</th>
+    <div class="summary-card tone-vacation">
+      <div class="summary-top">
+        <span class="summary-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3M17 3v3M4.5 9h15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="4" y="5.5" width="16" height="14.5" rx="3" stroke="currentColor" stroke-width="1.7"/></svg>
+        </span>
+        <span class="summary-label">Vacaciones</span>
+      </div>
+      <p class="summary-value">{{ totalVacaciones }}</p>
+      <p class="summary-foot">Tiempo programado</p>
+    </div>
 
-        <th>Tipo</th>
+    <div class="summary-card tone-filtered">
+      <div class="summary-top">
+        <span class="summary-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M8 12h8M10 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span class="summary-label">Mostrando ahora</span>
+      </div>
+      <p class="summary-value">{{ filteredAbsences.length }}</p>
+      <p class="summary-foot">Según filtros</p>
+    </div>
+  </div>
 
-        <th>Fecha de inicio</th>
+  <div class="table-card">
+    <div class="filters">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16.2 16.2L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <input
+          type="text"
+          placeholder="Buscar por nombre, apellido o documento..."
+          [(ngModel)]="searchTerm"
+          (input)="filterAbsences()"
+        />
+      </div>
 
-        <th>Fecha de fin</th>
+      <div class="type-dropdown" (click)="$event.stopPropagation()">
+        <button type="button" class="type-dropdown-trigger" (click)="toggleTypeDropdown($event)" [class.open]="typeDropdownOpen">
+          <span>{{ selectedTypeLabel }}</span>
+          <svg class="type-dropdown-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="type-dropdown-panel" *ngIf="typeDropdownOpen">
+          <button
+            type="button"
+            class="type-option"
+            *ngFor="let option of typeOptions"
+            [class.selected]="option.value === selectedType"
+            (click)="selectType(option.value, $event)"
+          >
+            <span>{{ option.label }}</span>
+            <svg *ngIf="option.value === selectedType" viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
 
-        <th>Días</th>
+    <div *ngIf="loading" class="empty">Cargando ausencias...</div>
+    <div *ngIf="error" class="feedback error">{{ error }}</div>
 
-        <th>Estado</th>
-      </tr>
-    </thead>
+    <div class="table-wrap" *ngIf="!loading && !error">
+      <table>
+        <thead>
+          <tr>
+            <th>Empleado</th>
+            <th>Documento</th>
+            <th>Tipo</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Días</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
 
-    <tbody>
-      <tr *ngFor="let absence of filteredAbsences">
-        <td>
-          {{ absence.documentNumber }}
-        </td>
+        <tbody>
+          <tr *ngFor="let absence of filteredAbsences">
+            <td>
+              <div class="employee-cell">
+                <span class="employee-avatar">{{ (absence.employeeName || 'E').charAt(0) }}</span>
+                <span class="employee-name">{{ absence.employeeName }} {{ absence.employeeLastName }}</span>
+              </div>
+            </td>
+            <td class="muted">{{ absence.documentNumber || '—' }}</td>
+            <td>
+              <span class="type-pill" [ngClass]="getTypeClass(absence.absenceType)">
+                {{ getAbsenceTypeLabel(absence.absenceType) }}
+              </span>
+            </td>
+            <td class="muted">{{ absence.startDate | date:'dd/MM/yyyy' }}</td>
+            <td class="muted">{{ absence.endDate | date:'dd/MM/yyyy' }}</td>
+            <td><span class="days-pill">{{ absence.daysCount }}</span></td>
+            <td>
+              <span class="status-pill" [ngClass]="getStatusClass(absence.status)">
+                {{ getStatusLabel(absence.status) }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              <button
+                *ngIf="isExpired(absence)"
+                type="button"
+                class="btn-delete"
+                (click)="requestDelete(absence)"
+                title="Eliminar registro vencido"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+                  <path d="M5 7h14M9 7V5h6v2M8 7l1 12h6l1-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Eliminar
+              </button>
+              <span *ngIf="!isExpired(absence)" class="action-muted" title="No se podrá eliminar hasta que finalice el plazo de la ausencia.">Aún no disponible</span>
+            </td>
+          </tr>
+          <tr *ngIf="filteredAbsences.length === 0">
+            <td colspan="8" class="empty-row">
+              <div class="empty-state">
+                <p class="empty-title">No hay ausencias para mostrar</p>
+                <p class="empty-text">Prueba cambiando los filtros o registra una nueva ausencia.</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-        <td>
-          {{ absence.employeeName }}
-          {{ absence.employeeLastName }}
-        </td>
-
-        <td>
-          {{ getAbsenceTypeLabel(absence.absenceType) }}
-        </td>
-
-        <td>
-          {{ absence.startDate }}
-        </td>
-
-        <td>
-          {{ absence.endDate }}
-        </td>
-
-        <td>
-          {{ absence.daysCount }}
-        </td>
-
-        <td>
-          <span class="badge badge-success">
-            {{ getStatusLabel(absence.status) }}
-          </span>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="confirm-overlay" *ngIf="pendingDelete" aria-live="polite">
+    <div class="confirm-modal">
+      <div class="confirm-icon">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true">
+          <path d="M12 8v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="16" r="1" fill="currentColor"/>
+          <path d="M10.3 4.5l-7 12.1A2 2 0 005 19.5h14a2 2 0 001.7-2.9l-7-12.1a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="confirm-eyebrow">Confirmar eliminación</p>
+      <h2 class="confirm-title">¿Eliminar este registro?</h2>
+      <p class="confirm-message">
+        Vas a eliminar la ausencia de <strong>{{ pendingDeleteName() }}</strong>. Esta acción no se puede deshacer.
+      </p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-modal btn-cancel" (click)="cancelDelete()" [disabled]="deleting">Cancelar</button>
+        <button type="button" class="btn-modal btn-danger" (click)="confirmDelete()" [disabled]="deleting">
+          {{ deleting ? 'Eliminando...' : 'Sí, eliminar' }}
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
