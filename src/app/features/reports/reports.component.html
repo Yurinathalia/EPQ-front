@@ -1,106 +1,95 @@
-<section class="page"><h1>Informes</h1><div class="report-actions"><button type="button">Actividades en PDF</button><button type="button">Empleados en PDF</button><button type="button">Dependencias en PDF</button><button type="button">Ausencias en PDF</button></div></section>
 <div class="page-container">
+  <h1 class="page-title">Informes</h1>
 
-  <h1 class="page-title">
-    Informes
-  </h1>
+  <p class="page-subtitle">Descarga informes de gestión de talento humano en formato PDF.</p>
 
-  <p class="page-subtitle">
-    Descarga informes de gestión en formato PDF
+  <p *ngIf="error" class="report-error" role="alert">
+    {{ error }}
+  </p>
+
+  <p *ngIf="descargaExitosa" class="report-success" role="status">
+    {{ descargaExitosa }}
   </p>
 
   <div class="reports-grid">
-
+    <!-- EMPLEADOS -->
     <div class="report-card">
-
       <h2>Informe de empleados</h2>
 
-      <p>
-        Informe con la información de los empleados.
-      </p>
+      <p>Información general de los empleados registrados.</p>
 
       <button
+        type="button"
         class="btn btn-primary"
-        (click)="downloadEmployeesReport()">
-
-        Descargar PDF
-
+        [disabled]="descargando !== null"
+        (click)="downloadEmployeesReport()"
+      >
+        {{ descargando === 'empleados' ? 'Generando PDF...' : 'Descargar PDF' }}
       </button>
-
     </div>
 
+    <!-- DEPENDENCIAS -->
     <div class="report-card">
-
       <h2>Informe de dependencias</h2>
 
-      <p>
-        Dependencias y número de empleados.
-      </p>
+      <p>Dependencias y número de empleados registrados.</p>
 
       <button
+        type="button"
         class="btn btn-primary"
-        (click)="downloadDependenciesReport()">
-
-        Descargar PDF
-
+        [disabled]="descargando !== null"
+        (click)="downloadDependenciesReport()"
+      >
+        {{ descargando === 'dependencias' ? 'Generando PDF...' : 'Descargar PDF' }}
       </button>
-
     </div>
 
+    <!-- ACTIVIDADES -->
     <div class="report-card">
-
       <h2>Informe de actividades</h2>
 
-      <p>
-        Actividades realizadas por área.
-      </p>
+      <p>Actividades registradas, fechas y estados.</p>
 
       <button
+        type="button"
         class="btn btn-primary"
-        (click)="downloadActivitiesReport()">
-
-        Descargar PDF
-
+        [disabled]="descargando !== null"
+        (click)="downloadActivitiesReport()"
+      >
+        {{ descargando === 'actividades' ? 'Generando PDF...' : 'Descargar PDF' }}
       </button>
-
     </div>
 
+    <!-- AUSENCIAS -->
     <div class="report-card">
-
       <h2>Informe de ausencias</h2>
 
-      <p>
-        Vacaciones, permisos e incapacidades.
-      </p>
+      <p>Vacaciones, permisos e incapacidades.</p>
 
       <button
+        type="button"
         class="btn btn-primary"
-        (click)="downloadAbsencesReport()">
-
-        Descargar PDF
-
+        [disabled]="descargando !== null"
+        (click)="downloadAbsencesReport()"
+      >
+        {{ descargando === 'ausencias' ? 'Generando PDF...' : 'Descargar PDF' }}
       </button>
-
     </div>
 
+    <!-- INFORME MENSUAL -->
     <div class="report-card">
-
       <h2>Informe mensual de gestión</h2>
 
-      <p>
-        Indicadores generales de gestión.
-      </p>
+      <p>Indicadores generales de gestión del mes actual.</p>
 
       <button
+        type="button"
         class="btn btn-success"
-        (click)="downloadMonthlyReport()">
-
-        Descargar PDF
-
+        [disabled]="descargando !== null"
+        (click)="downloadMonthlyReport()"
+      >
+        {{ descargando === 'mensual' ? 'Generando PDF...' : 'Descargar PDF' }}
       </button>
-
     </div>
-
   </div>
-
 </div>

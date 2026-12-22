@@ -34,3 +34,21 @@
   color: #64748b;
 
 }
+
+.report-error,
+.report-success {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.report-error {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.report-success {
+  color: #166534;
+  background: #dcfce7;
+}
